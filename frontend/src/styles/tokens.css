@@ -1,0 +1,59 @@
+:root {
+  /* User Botanical Palette */
+  --palette-moss: #7b9268;
+  --palette-meadow: #9cb687;
+  --palette-yuzu: #f2f098;
+  --palette-ivory: #fbf9ca;
+
+  /* Accessible Accent Shades (4.5:1+ contrast) */
+  --accent-primary: #495c3a;
+  --accent-primary-hover: #3b4b2f;
+  --accent-ink: #3c4c2f;
+  --accent-soft: rgba(156, 182, 135, 0.28);
+
+  /* Olive-Tinted Warm Neutral Ramp */
+  --bg-page: #faf9f0;
+  --bg-card: #ffffff;
+  --bg-paper: #fdfcf4;
+  --bg-raised: #f1f0df;
+  --bg-raised-hover: #e8e7d2;
+
+  /* Borders (Hairlines) */
+  --border-hairline: rgba(30, 36, 27, 0.1);
+  --border-strong: rgba(30, 36, 27, 0.18);
+
+  /* 3 Text Roles */
+  --text-primary: #1e241b;
+  --text-secondary: #4a5343;
+  --text-muted: #646e5c;
+
+  /* Toned Semantic Colors */
+  --sem-positive-ink: #2f5b35;
+  --sem-positive-bg: #e9f1e4;
+  --sem-warm-ink: #4f440e;
+  --sem-warm-bg: #f2f098;
+  --sem-danger-ink: #94322c;
+  --sem-danger-bg: #f8e8e6;
+
+  /* Typography */
+  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii (Nested Math) */
+  --radius-tag: 6px;
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-panel: 18px;
+
+  /* Neutral Shadows */
+  --shadow-sm: 0 1px 2px rgba(30, 36, 27, 0.05);
+  --shadow-md: 0 8px 24px rgba(30, 36, 27, 0.07);
+  --shadow-lg: 0 18px 42px rgba(30, 36, 27, 0.12);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 220ms;
+  --dur-enter: 340ms;
+}

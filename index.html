@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#7b9268" />
+  <meta
+    name="description"
+    content="ReloITB — Papan berbagi pangan berlebih, resep olahan sisa bergizi, dan panduan simpan pangan untuk kampus ITB dan Bandung."
+  />
+  <title>ReloITB — Selamatkan Pangan, Gizi Terjangkau</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="container">
+        <div class="topbar-inner">
+          <div class="brand-lockup">
+            <div class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+              </svg>
+            </div>
+            <div class="brand-text">
+              <span class="brand-name">ReloITB</span>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <button
+              type="button"
+              class="btn btn-ghost btn-icon"
+              id="btn-open-qr"
+              title="QR Uji Lapangan"
+              aria-label="Buka QR Uji Lapangan"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="5" height="5" x="3" y="3" rx="1" />
+                <rect width="5" height="5" x="16" y="3" rx="1" />
+                <rect width="5" height="5" x="3" y="16" rx="1" />
+                <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+                <path d="M21 21v.01" />
+                <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+                <path d="M3 12h.01" />
+                <path d="M12 3h.01" />
+                <path d="M12 16v.01" />
+                <path d="M16 12h1" />
+                <path d="M21 12v.01" />
+                <path d="M12 21v-1" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <nav class="desktop-nav" aria-label="Navigasi utama">
+          <button type="button" class="nav-tab is-active" data-tab="surplus">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+              <path d="M3 6h18" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span>Berbagi Pangan</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="recipes">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+              <path d="M7 2v20" />
+              <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+            </svg>
+            <span>Olahan Sisa &amp; Gizi</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="education">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+            <span>Simpan &amp; Edukasi</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <div class="container">
+        <!-- Unified Hero Card with Page-Specific Botanical Doodle & Quiet Impact Strip -->
+        <section class="hero-banner" aria-label="Ringkasan Halaman dan Dampak">
+          <div class="hero-banner-top">
+            <div class="hero-copy-col">
+              <div>
+                <p class="context-line" id="hero-context">Area ITB Ganesha, Salman, Tamansari, dan Ganyang</p>
+                <h1 class="hero-headline" id="hero-headline">Selamatkan pangan layak sebelum terbuang</h1>
+                <p class="hero-subcopy" id="hero-subcopy">
+                  Tebus murah atau ambil gratis stok pangan berlebih yang belum tersentuh konsumen dari kantin, bakery, warung, dan acara kampus.
+                </p>
+              </div>
+
+              <div class="hero-actions" id="hero-actions">
+                <button type="button" class="btn btn-primary" id="btn-hero-primary">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="M12 5v14" />
+                  </svg>
+                  <span id="btn-hero-primary-label">Bagikan Makanan</span>
+                </button>
+                <button type="button" class="btn btn-secondary" id="btn-hero-secondary">
+                  <span id="btn-hero-secondary-label">QR Uji Lapangan</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-art-col" id="hero-illustration" aria-hidden="true"></div>
+          </div>
+
+          <div class="hero-impact-strip" aria-label="Catatan Dampak Penyelamatan">
+            <div class="impact-strip-brand">
+              <div class="palette-dots" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <span class="impact-strip-title">Dampak Kumulatif</span>
+            </div>
+
+            <div class="impact-strip-metrics">
+              <div class="impact-metric">
+                <strong class="impact-metric-val" id="stat-portions">0</strong>
+                <span class="impact-metric-lbl">Porsi Terselamatkan</span>
+              </div>
+              <div class="impact-metric">
+                <strong class="impact-metric-val" id="stat-weight">0,0 kg</strong>
+                <span class="impact-metric-lbl">Food Waste Dicegah</span>
+              </div>
+              <span class="mono-count impact-delta" id="stat-live-delta">+0 baru</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 1: BERBAGI PANGAN -->
+        <section id="tab-surplus" class="tab-panel is-active" aria-label="Berbagi Pangan">
+          <div class="section-stack">
+            <div class="panel toolbar">
+              <div class="toolbar-row">
+                <div class="search-field">
+                  <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input
+                    type="search"
+                    id="surplus-search"
+                    class="input"
+                    placeholder="Cari makanan atau lokasi sekitar ITB"
+                    aria-label="Cari makanan berlebih"
+                  />
+                </div>
+
+                <label class="toggle-box">
+                  <input type="checkbox" id="filter-available-only" checked />
+                  <span>Hanya yang tersedia</span>
+                </label>
+              </div>
+
+              <div class="toolbar-row toolbar-between">
+                <div class="chip-row" id="surplus-category-chips" role="group" aria-label="Filter kategori pangan">
+                  <button type="button" class="chip is-active" data-category="Semua">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span>Semua</span>
+                  </button>
+                  <button type="button" class="chip" data-category="Makanan Matang"><span>Makanan Matang</span></button>
+                  <button type="button" class="chip" data-category="Snack"><span>Snack</span></button>
+                  <button type="button" class="chip" data-category="Bahan Segar"><span>Bahan Segar</span></button>
+                </div>
+
+                <div class="chip-row" id="surplus-price-chips" role="group" aria-label="Filter skema harga">
+                  <button type="button" class="chip is-active" data-price="all"><span>Semua harga</span></button>
+                  <button type="button" class="chip" data-price="gratis"><span>Gratis</span></button>
+                  <button type="button" class="chip" data-price="tebus"><span>Tebus Murah</span></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="list-meta">
+              <span>Daftar pangan berlebih di sekitar kampus</span>
+              <span class="mono-count" id="surplus-count-label">0 penawaran</span>
+            </div>
+
+            <div id="surplus-list" class="cards-grid"></div>
+
+            <!-- Klaim Aktif Saya -->
+            <section id="claimed-history-section" class="panel claims-section is-hidden" aria-label="Klaim Aktif Saya">
+              <div class="list-meta">
+                <div>
+                  <h2 class="section-subhead">Klaim Aktif Saya</h2>
+                  <p class="section-desc">Tunjukkan kode klaim dan ikuti daftar periksa saat pengambilan</p>
+                </div>
+                <span class="mono-count" id="claims-count-label">0 catatan</span>
+              </div>
+              <div id="claimed-history-list" class="claims-grid"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- TAB 2: OLAHAN SISA & GIZI -->
+        <section id="tab-recipes" class="tab-panel" aria-label="Olahan Sisa dan Gizi">
+          <div class="section-stack">
+            <section class="panel section-stack" aria-label="Pilih bahan tersisa">
+              <div class="list-meta">
+                <div>
+                  <h2 class="section-subhead">Bahan yang Tersedia di Kos</h2>
+                  <p class="section-desc" id="selected-ingredients-count">
+                    Pilih bahan sisa untuk mengurutkan resep paling sesuai
+                  </p>
+                </div>
+                <button type="button" id="btn-clear-ingredients" class="btn btn-ghost is-hidden">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                  <span>Reset Bahan</span>
+                </button>
+              </div>
+              <div id="ingredient-groups" class="ingredient-groups"></div>
+            </section>
+
+            <div class="panel toolbar">
+              <div class="toolbar-row toolbar-between">
+                <div class="chip-row" id="recipe-method-chips" role="group" aria-label="Filter alat masak">
+                  <button type="button" class="chip is-active" data-method="Semua Alat"><span>Semua Alat</span></button>
+                  <button type="button" class="chip" data-method="Teflon"><span>Teflon / Kompor</span></button>
+                  <button type="button" class="chip" data-method="Rice Cooker"><span>Rice Cooker</span></button>
+                </div>
+
+                <div class="search-field search-compact">
+                  <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input
+                    type="search"
+                    id="recipe-search"
+                    class="input"
+                    placeholder="Cari nama resep atau bahan"
+                    aria-label="Cari resep olahan sisa"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="list-meta">
+              <span>Rekomendasi menu Isi Piringku</span>
+              <span class="mono-count" id="recipes-count-label">11 resep</span>
+            </div>
+
+            <div id="recipes-list" class="cards-grid"></div>
+
+            <section id="cook-history-section" class="panel section-stack is-hidden" aria-label="Riwayat Masak Perangkat Ini">
+              <div class="list-meta">
+                <h3 class="section-subhead">Riwayat Masak Perangkat Ini</h3>
+                <span class="mono-count" id="cook-history-count">0 catatan</span>
+              </div>
+              <div id="cook-history-list" class="detail-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- TAB 3: SIMPAN & EDUKASI -->
+        <section id="tab-education" class="tab-panel" aria-label="Simpan dan Edukasi">
+          <div class="section-stack gap-32">
+            <!-- Panduan Simpan Anti-Busuk -->
+            <section class="section-stack" aria-labelledby="heading-storage">
+              <div class="toolbar-row toolbar-between">
+                <div>
+                  <h2 id="heading-storage" class="section-heading">Panduan Simpan Anti-Busuk</h2>
+                  <p class="section-desc">
+                    Cara menyimpan bahan pangan kos agar lebih tahan lama beserta tanda kerusakan
+                  </p>
+                </div>
+
+                <div class="search-field search-compact">
+                  <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input
+                    type="search"
+                    id="storage-search"
+                    class="input"
+                    placeholder="Cari bahan atau label"
+                    aria-label="Cari panduan penyimpanan bahan"
+                  />
+                </div>
+              </div>
+
+              <div id="storage-list" class="storage-grid"></div>
+            </section>
+
+            <!-- Nilai Islam -->
+            <section class="section-stack" aria-labelledby="heading-islam">
+              <div>
+                <h2 id="heading-islam" class="section-heading">Landasan Nilai Islam dan Etika Pangan</h2>
+                <p class="section-desc">
+                  Menghindari perilaku israf dan tabdzir sekaligus menguatkan kepedulian sosial di lingkungan kampus
+                </p>
+              </div>
+              <div id="islamic-values-list" class="islamic-grid"></div>
+            </section>
+
+            <!-- Quick Poll & Google Form -->
+            <section class="survey-grid" aria-labelledby="heading-survey">
+              <div class="panel section-stack">
+                <div>
+                  <h2 id="heading-survey" class="section-subhead">Jajak Pendapat Singkat</h2>
+                  <p class="section-desc">Satu suara per perangkat dan dapat diubah kapan saja</p>
+                </div>
+                <div id="quick-poll-container" class="section-stack gap-16"></div>
+              </div>
+
+              <div class="panel section-stack">
+                <div>
+                  <h2 class="section-subhead" id="survey-card-title">Bantu Evaluasi Proyek WI2011 ITB</h2>
+                  <p class="section-desc" id="survey-card-desc">
+                    Isi survei singkat Pre/Post ReloITB sekitar satu menit agar dampak pengurangan food waste kampus terukur untuk laporan kelompok.
+                  </p>
+                </div>
+
+                <ul class="spoilage-list">
+                  <li>Mengukur perubahan kesadaran terhadap perilaku mubazir pangan</li>
+                  <li>Menilai manfaat berbagi pangan dan resep olahan sisa kos</li>
+                  <li>Target keterlibatan komunitas minimal 50 responden</li>
+                </ul>
+
+                <a
+                  id="btn-google-form"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary btn-full"
+                >
+                  <span id="btn-google-form-label">Isi Google Form Survei</span>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                    <polyline points="15 3 21 3 21 9" />
+                    <line x1="10" x2="21" y1="14" y2="3" />
+                  </svg>
+                </a>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="container footer-inner">
+        <span>ReloITB — Kelompok 1 Kelas K30 • WI2011 Agama Islam ITB</span>
+      </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navigasi bawah">
+      <button type="button" class="bottom-nav-btn is-active" data-tab="surplus">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+        <span>Berbagi</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="recipes">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+          <path d="M7 2v20" />
+          <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+        </svg>
+        <span>Olahan Sisa</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="education">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+        </svg>
+        <span>Edukasi</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: KLAIM PORSI -->
+  <div id="claim-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="claim-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="claim-modal-title" class="modal-title">Klaim Porsi Pangan</h2>
+        <button type="button" class="btn btn-ghost btn-icon" id="claim-modal-close" aria-label="Tutup modal klaim">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="claim-form-view" class="modal-body">
+        <div id="claim-item-summary" class="detail-list"></div>
+        <div id="claim-error" class="error-banner is-hidden"></div>
+
+        <form id="claim-form" class="form-grid">
+          <div class="field">
+            <label for="claim-portion-select" class="field-label">Jumlah Porsi</label>
+            <select id="claim-portion-select" class="select" required></select>
+          </div>
+          <div class="field">
+            <label for="claim-user-name" class="field-label">Nama Pengambil (opsional)</label>
+            <input type="text" id="claim-user-name" class="input" placeholder="Mis. Farhan STEI" maxlength="80" />
+          </div>
+          <div class="field">
+            <label for="claim-note" class="field-label">Catatan Pengambilan (opsional)</label>
+            <input type="text" id="claim-note" class="input" placeholder="Mis. Diambil pukul 19.45 WIB" maxlength="200" />
+          </div>
+          <div class="safety-box">
+            <label class="check-line">
+              <input type="checkbox" id="claim-confirm-window" checked required />
+              <span id="claim-confirm-label">Saya siap mengambil tepat waktu dan menghabiskan makanan yang diklaim</span>
+            </label>
+          </div>
+          <button type="submit" id="claim-submit-btn" class="btn btn-primary btn-full">Konfirmasi Klaim Porsi</button>
+        </form>
+      </div>
+
+      <div id="claim-success-view" class="modal-body is-hidden">
+        <div id="claim-receipt-box" class="claim-slip"></div>
+        <div id="claim-survey-box" class="survey-cta-box"></div>
+        <div class="form-grid">
+          <a id="claim-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-yuzu btn-full">
+            <span>Konfirmasi via WhatsApp</span>
+          </a>
+          <button type="button" id="btn-claim-done" class="btn btn-primary btn-full">Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: BAGIKAN MAKANAN -->
+  <div id="post-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="post-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="post-modal-title" class="modal-title">Bagikan Makanan Berlebih</h2>
+        <button type="button" class="btn btn-ghost btn-icon" id="post-modal-close" aria-label="Tutup modal bagikan makanan">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="post-error" class="error-banner is-hidden"></div>
+        <form id="post-form" class="form-grid">
+          <div class="field">
+            <label for="post-title" class="field-label">Nama Paket Makanan</label>
+            <input type="text" id="post-title" class="input" placeholder="Mis. 8 Kotak Nasi Box Seminar Labtek V" required minlength="3" maxlength="120" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="post-vendor" class="field-label">Penyedia atau Panitia</label>
+              <input type="text" id="post-vendor" class="input" placeholder="Mis. Panitia Seminar STEI" required minlength="2" maxlength="100" />
+            </div>
+            <div class="field">
+              <label for="post-category" class="field-label">Kategori</label>
+              <select id="post-category" class="select" required>
+                <option value="Makanan Matang">Makanan Matang</option>
+                <option value="Snack">Snack</option>
+                <option value="Bahan Segar">Bahan Segar</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="campus-event-box">
+            <label class="check-line">
+              <input type="checkbox" id="post-campus-event" />
+              <span>
+                <strong>Bagian dari Event Kampus ITB (Opsional)</strong>
+                <small class="field-hint-block">Centang bila pangan berasal dari seminar, rapat himpunan, atau kegiatan resmi kampus untuk menampilkan lencana Verified di kartu Berbagi</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="post-price-type" class="field-label">Skema Harga</label>
+              <select id="post-price-type" class="select" required>
+                <option value="gratis">Gratis</option>
+                <option value="tebus">Tebus Murah</option>
+              </select>
+            </div>
+            <div class="field is-hidden" id="post-price-amount-wrap">
+              <label for="post-price-amount" class="field-label">Harga Tebus (Rp)</label>
+              <input type="number" id="post-price-amount" class="input" min="1000" max="50000" step="500" value="5000" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="post-portions" class="field-label">Jumlah Porsi</label>
+              <input type="number" id="post-portions" class="input" min="1" max="200" value="5" required />
+            </div>
+            <div class="field">
+              <label for="post-pickup-window" class="field-label">Jam Pengambilan</label>
+              <input type="text" id="post-pickup-window" class="input" placeholder="Mis. 17.00 - 18.30 WIB" required minlength="3" maxlength="80" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="post-location" class="field-label">Titik Pengambilan (ITB / Bandung)</label>
+            <input type="text" id="post-location" class="input" placeholder="Mis. Selasar GKU Barat Lt. 1, Kampus ITB" required minlength="4" maxlength="200" />
+          </div>
+
+          <div class="field">
+            <label for="post-maps-url" class="field-label">Pinpoint Google Maps (Opsional)</label>
+            <div class="location-pin-row">
+              <input type="text" id="post-maps-url" class="input" placeholder="Tempel tautan Google Maps atau koordinat (-6.8906, 107.6096)" />
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-use-my-location">Gunakan Lokasi Saya</button>
+            </div>
+            <input type="hidden" id="post-lat" />
+            <input type="hidden" id="post-lng" />
+            <p class="field-hint is-hidden" id="post-location-status"></p>
+            <a id="post-location-preview-link" href="#" target="_blank" rel="noopener noreferrer" class="location-preview-link is-hidden">Lihat titik lokasi di Google Maps</a>
+          </div>
+
+          <div class="field">
+            <label for="post-photo-input" class="field-label">Foto Produk (Opsional)</label>
+            <input type="file" id="post-photo-input" accept="image/*" class="input-file" />
+            <p class="field-hint">Unggah foto makanan agar penerima melihat kondisinya; biarkan kosong bila tanpa foto</p>
+            <div id="post-photo-preview-wrap" class="photo-upload-preview is-hidden">
+              <img id="post-photo-preview" src="" alt="Pratinjau foto pangan" />
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-post-photo">Hapus Foto</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="post-whatsapp" class="field-label">Nomor WhatsApp Kontak</label>
+            <input type="tel" id="post-whatsapp" class="input" placeholder="Mis. 081234567890" required minlength="8" maxlength="25" />
+          </div>
+
+          <div class="field">
+            <label for="post-description" class="field-label">Deskripsi dan Komposisi Makanan</label>
+            <textarea id="post-description" class="textarea" rows="2" placeholder="Jelaskan isi menu, kondisi kemasan, dan info alergen" required minlength="5" maxlength="600"></textarea>
+          </div>
+
+          <button type="submit" id="post-submit-btn" class="btn btn-primary btn-full">Terbitkan Penawaran</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DETAIL RESEP -->
+  <div id="recipe-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="recipe-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="recipe-modal-title" class="modal-title">Detail Resep</h2>
+        <button type="button" class="btn btn-ghost btn-icon" id="recipe-modal-close" aria-label="Tutup detail resep">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body" id="recipe-modal-body"></div>
+
+      <div class="modal-footer">
+        <div class="toolbar-row toolbar-between">
+          <a id="recipe-share-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            <span>Bagikan</span>
+          </a>
+          <button type="button" id="btn-cook-recipe" class="btn btn-primary" style="flex: 1">
+            Saya Masak Ini (Catat Dampak)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: QR UJI LAPANGAN -->
+  <div id="qr-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="qr-modal-title" class="modal-title">QR Uji Lapangan WI2011</h2>
+        <button type="button" class="btn btn-ghost btn-icon" id="qr-modal-close" aria-label="Tutup modal QR">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="section-desc">
+          Pindai kode QR ini dari ponsel responden saat demo kelas atau sosialisasi sekitar ITB
+        </p>
+        <div id="qr-frame" class="qr-frame"></div>
+        <p id="qr-url-label" class="mono-count" style="word-break: break-all; text-align: center"></p>
+        <div class="field">
+          <label for="qr-custom-url" class="field-label">Tautan tujuan QR (opsional)</label>
+          <input type="url" id="qr-custom-url" class="input" placeholder="https://reloitb.itb.example.com" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
