@@ -13,6 +13,10 @@ import {
   logRecipeCook
 } from "./recipes.service.js";
 
+const ingredientsQuerySchema = z.object({
+  q: z.string().trim().max(100).optional()
+});
+
 const recipesQuerySchema = z.object({
   ingredients: z
     .string()
@@ -21,6 +25,7 @@ const recipesQuerySchema = z.object({
     .optional()
     .transform((v) => (v ? v.split(",").map((s) => s.trim()).filter(Boolean) : [])),
   method: z.string().trim().max(40).optional(),
+  cookbook: z.string().trim().max(40).optional(),
   q: z.string().trim().max(100).optional()
 });
 
@@ -43,6 +48,7 @@ const cookBodySchema = z
   })
   .default({});
 
+type IngredientsQuery = z.infer<typeof ingredientsQuerySchema>;
 type RecipesQuery = z.infer<typeof recipesQuerySchema>;
 type RecipeParams = z.infer<typeof recipeParamsSchema>;
 type RecipeDetailQuery = z.infer<typeof recipeDetailQuerySchema>;
@@ -56,12 +62,17 @@ export function createRecipesRouter(
   const router = Router();
   const cookLimiter = createRateLimiter({ windowMs: 60_000, max: 30 });
 
-  router.get("/ingredients", (_req, res) => {
-    res.json({
-      ok: true,
-      data: listIngredients(db)
-    });
-  });
+  router.get(
+    "/ingredients",
+    validateRequest({ query: ingredientsQuerySchema }),
+    (_req, res) => {
+      const { query } = res.locals.validated as ValidatedData<unknown, IngredientsQuery>;
+      res.json({
+        ok: true,
+        data: listIngredients(db, query.q)
+      });
+    }
+  );
 
   router.get(
     "/recipes",

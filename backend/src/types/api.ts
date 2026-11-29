@@ -7,7 +7,19 @@ export type PriceType = "gratis" | "tebus";
 export type SurplusStatus = "active" | "hidden";
 export type ClaimStatus = "active" | "picked_up" | "cancelled";
 export type CookingMethod = "Teflon" | "Rice Cooker";
-export type IngredientGroup = "Karbohidrat" | "Protein" | "Sayur & Buah";
+export type IngredientGroup =
+  | "Karbohidrat"
+  | "Protein"
+  | "Sayur & Buah"
+  | "Bumbu & Pelengkap";
+export type CookbookId = "mustika-rasa" | "isi-piringku";
+
+export interface CookbookMeta {
+  id: CookbookId;
+  title: string;
+  publisher: string;
+  summary: string;
+}
 
 export interface FoodSafetyChecks {
   untouchedExcess: boolean;
@@ -91,6 +103,9 @@ export interface IsiPiringkuBreakdown {
 export interface RecipeDTO {
   id: string;
   title: string;
+  cookbookId: CookbookId;
+  cookbookTitle: string;
+  cookbookNote: string;
   prepTime: string;
   prepMinutes: number;
   method: CookingMethod;
@@ -213,6 +228,7 @@ export interface AppConfigDTO {
   categories: SurplusCategory[];
   cookingMethods: Array<"Semua Alat" | CookingMethod>;
   ingredientGroups: IngredientGroup[];
+  cookbooks: CookbookMeta[];
   foodSafetyChecklist: FoodSafetyChecklistItem[];
 }
 

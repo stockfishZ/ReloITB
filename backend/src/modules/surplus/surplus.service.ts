@@ -312,7 +312,7 @@ export function createSurplusPost(
 
   const gramsPerPortion = input.gramsPerPortion ?? DEFAULT_GRAMS_BY_CATEGORY[input.category];
   const minSuggestedRetail =
-    input.priceType === "tebus" ? Math.max(18000, priceAmount + 10000) : 20000;
+    input.priceType === "tebus" ? Math.round(priceAmount / 0.75 / 500) * 500 : 20000;
   const estimatedRetailValueRp = Math.max(
     input.estimatedRetailValueRp ?? 0,
     minSuggestedRetail

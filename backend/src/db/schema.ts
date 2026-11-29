@@ -79,13 +79,16 @@ export function initSchema(db: DatabaseSync): void {
     CREATE TABLE IF NOT EXISTS ingredients (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
-      group_name TEXT NOT NULL CHECK (group_name IN ('Karbohidrat', 'Protein', 'Sayur & Buah')),
+      group_name TEXT NOT NULL CHECK (group_name IN ('Karbohidrat', 'Protein', 'Sayur & Buah', 'Bumbu & Pelengkap')),
       sort_order INTEGER NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS recipes (
       id TEXT PRIMARY KEY,
       title TEXT NOT NULL,
+      cookbook_id TEXT NOT NULL DEFAULT 'mustika-rasa',
+      cookbook_title TEXT NOT NULL DEFAULT 'Mustika Rasa (1967)',
+      cookbook_note TEXT NOT NULL DEFAULT '',
       prep_time TEXT NOT NULL,
       prep_minutes INTEGER NOT NULL CHECK (prep_minutes > 0),
       method TEXT NOT NULL CHECK (method IN ('Teflon', 'Rice Cooker')),
@@ -186,4 +189,28 @@ export function initSchema(db: DatabaseSync): void {
   ensureColumn(db, "claims", "maps_url_snapshot", "TEXT");
   ensureColumn(db, "claims", "latitude_snapshot", "REAL");
   ensureColumn(db, "claims", "longitude_snapshot", "REAL");
+
+  // Migrate ingredients CHECK constraint if DB was initialized with the old 3-group constraint
+  const ingredientsTable = db
+    .prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'ingredients'`)
+    .get() as { sql?: string } | undefined;
+
+  if (ingredientsTable?.sql && !ingredientsTable.sql.includes("Bumbu & Pelengkap")) {
+    db.exec(`
+      CREATE TABLE ingredients_new (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        group_name TEXT NOT NULL CHECK (group_name IN ('Karbohidrat', 'Protein', 'Sayur & Buah', 'Bumbu & Pelengkap')),
+        sort_order INTEGER NOT NULL
+      );
+      INSERT INTO ingredients_new (id, name, group_name, sort_order)
+      SELECT id, name, group_name, sort_order FROM ingredients;
+      DROP TABLE ingredients;
+      ALTER TABLE ingredients_new RENAME TO ingredients;
+    `);
+  }
+
+  ensureColumn(db, "recipes", "cookbook_id", "TEXT NOT NULL DEFAULT 'mustika-rasa'");
+  ensureColumn(db, "recipes", "cookbook_title", "TEXT NOT NULL DEFAULT 'Mustika Rasa (1967)'");
+  ensureColumn(db, "recipes", "cookbook_note", "TEXT NOT NULL DEFAULT ''");
 }

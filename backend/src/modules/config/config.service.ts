@@ -2,6 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type { AppEnv } from "../../config/env.js";
 import {
   BASELINE_IMPACT,
+  COOKBOOKS,
   COOKING_METHODS,
   FOOD_SAFETY_CHECKLIST,
   INGREDIENT_GROUPS,
@@ -47,6 +48,7 @@ export function getAppConfig(db: DatabaseSync, env: AppEnv): AppConfigDTO {
     categories: [...SURPLUS_CATEGORIES],
     cookingMethods: [...COOKING_METHODS],
     ingredientGroups: [...INGREDIENT_GROUPS],
+    cookbooks: COOKBOOKS.map((book) => ({ ...book })),
     foodSafetyChecklist: FOOD_SAFETY_CHECKLIST.map((item) => ({ ...item }))
   };
 }

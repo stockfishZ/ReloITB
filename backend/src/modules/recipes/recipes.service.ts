@@ -1,8 +1,10 @@
 import crypto from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import type { AppEnv } from "../../config/env.js";
+import { INGREDIENT_GROUPS } from "../../db/seed.js";
 import { AppError } from "../../middleware/errorHandler.js";
 import type {
+  CookbookId,
   CookLogDTO,
   CookingMethod,
   ImpactSummaryDTO,
@@ -27,6 +29,9 @@ interface IngredientRow {
 interface RecipeRow {
   id: string;
   title: string;
+  cookbook_id: CookbookId;
+  cookbook_title: string;
+  cookbook_note: string;
   prep_time: string;
   prep_minutes: number;
   method: CookingMethod;
@@ -51,7 +56,10 @@ interface CookLogRow {
   created_at: string;
 }
 
-export function listIngredients(db: DatabaseSync): {
+export function listIngredients(
+  db: DatabaseSync,
+  q?: string
+): {
   items: IngredientDTO[];
   grouped: Record<IngredientGroup, IngredientDTO[]>;
 } {
@@ -59,17 +67,26 @@ export function listIngredients(db: DatabaseSync): {
     .prepare(`SELECT id, name, group_name FROM ingredients ORDER BY sort_order ASC`)
     .all() as unknown as IngredientRow[];
 
-  const items: IngredientDTO[] = rows.map((row) => ({
-    id: String(row.id),
-    name: String(row.name),
-    group: row.group_name
-  }));
+  const needle = q?.trim().toLowerCase() ?? "";
 
-  const grouped: Record<IngredientGroup, IngredientDTO[]> = {
-    Karbohidrat: [],
-    Protein: [],
-    "Sayur & Buah": []
-  };
+  const items: IngredientDTO[] = rows
+    .map((row) => ({
+      id: String(row.id),
+      name: String(row.name),
+      group: row.group_name
+    }))
+    .filter((item) => {
+      if (!needle) return true;
+      return (
+        item.name.toLowerCase().includes(needle) ||
+        item.id.toLowerCase().includes(needle) ||
+        item.group.toLowerCase().includes(needle)
+      );
+    });
+
+  const grouped = Object.fromEntries(
+    INGREDIENT_GROUPS.map((group) => [group, [] as IngredientDTO[]])
+  ) as Record<IngredientGroup, IngredientDTO[]>;
 
   for (const item of items) {
     grouped[item.group].push(item);
@@ -93,6 +110,9 @@ function mapRecipeRow(row: RecipeRow, publicAppUrl: string): RecipeDTO {
   const mappedBase = {
     id: String(row.id),
     title: String(row.title),
+    cookbookId: row.cookbook_id,
+    cookbookTitle: String(row.cookbook_title),
+    cookbookNote: String(row.cookbook_note),
     prepTime: String(row.prep_time),
     prepMinutes: Number(row.prep_minutes),
     method: row.method,
@@ -156,12 +176,21 @@ export function normalizeMethodFilter(method?: string): "all" | CookingMethod {
   return "all";
 }
 
+export function normalizeCookbookFilter(cookbook?: string): "all" | CookbookId {
+  if (!cookbook) return "all";
+  const cleaned = cookbook.trim().toLowerCase();
+  if (cleaned === "mustika-rasa") return "mustika-rasa";
+  if (cleaned === "isi-piringku") return "isi-piringku";
+  return "all";
+}
+
 export function listRecipes(
   db: DatabaseSync,
   env: AppEnv,
   filters: {
     ingredients?: string[];
     method?: string;
+    cookbook?: string;
     q?: string;
   }
 ): RecipeMatchDTO[] {
@@ -171,12 +200,14 @@ export function listRecipes(
     (filters.ingredients ?? []).map((s) => s.trim().toLowerCase()).filter(Boolean)
   );
   const methodFilter = normalizeMethodFilter(filters.method);
+  const cookbookFilter = normalizeCookbookFilter(filters.cookbook);
   const q = filters.q?.trim().toLowerCase();
 
   const rows = db
     .prepare(
       `SELECT
-        id, title, prep_time, prep_minutes, method, servings,
+        id, title, cookbook_id, cookbook_title, cookbook_note,
+        prep_time, prep_minutes, method, servings,
         ingredients_json, nutrition_tags_json, isi_piringku_json,
         kcal, waste_saved_grams, money_saved_rp, steps_json
       FROM recipes
@@ -190,12 +221,16 @@ export function listRecipes(
       if (methodFilter !== "all" && recipe.method !== methodFilter) {
         return false;
       }
+      if (cookbookFilter !== "all" && recipe.cookbookId !== cookbookFilter) {
+        return false;
+      }
       if (q) {
         const ingredientText = recipe.ingredients
           .map((id) => ingredientNames.get(id) ?? id)
           .join(" ");
         const haystack = [
           recipe.title,
+          recipe.cookbookTitle,
           recipe.method,
           ...recipe.nutritionTags,
           ingredientText
@@ -234,7 +269,8 @@ export function getRecipeById(
   const row = db
     .prepare(
       `SELECT
-        id, title, prep_time, prep_minutes, method, servings,
+        id, title, cookbook_id, cookbook_title, cookbook_note,
+        prep_time, prep_minutes, method, servings,
         ingredients_json, nutrition_tags_json, isi_piringku_json,
         kcal, waste_saved_grams, money_saved_rp, steps_json
       FROM recipes

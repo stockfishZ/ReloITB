@@ -4,7 +4,7 @@
   var DATA = window.RELOITB_DATA;
   if (!DATA) return;
 
-  var STORAGE_KEY = "reloitb_wi2011_v1";
+  var STORAGE_KEY = "reloitb_wi2011_v2";
   var DEVICE_KEY = "reloitb_device_id";
   var COOK_COOLDOWN_MS = 15000;
 
@@ -27,6 +27,8 @@
       '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>',
     utensils:
       '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+    book:
+      '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></svg>',
     message:
       '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
     check:
@@ -153,7 +155,10 @@
     priceType: "all",
     availableOnly: true,
     selectedIngredients: [],
+    ingredientQuery: "",
+    ingredientDropdownOpen: false,
     recipeMethod: "Semua Alat",
+    recipeCookbook: "all",
     recipeSearch: "",
     storageQuery: "",
     activeClaimPostId: null,
@@ -1082,42 +1087,143 @@
       .join("");
   }
 
-  function renderIngredients() {
-    var container = document.getElementById("ingredient-groups");
-    var countEl = document.getElementById("selected-ingredients-count");
-    var resetBtn = document.getElementById("btn-clear-ingredients");
-    if (!container || !countEl || !resetBtn) return;
+  var QUICK_INGREDIENT_IDS = ["nasi", "telur", "tempe", "tahu", "bayam", "wortel", "roti", "pisang"];
 
-    var groups = runtime.config.ingredientGroups || ["Karbohidrat", "Protein", "Sayur & Buah"];
-    container.innerHTML = groups
+  function toggleIngredientSelection(id) {
+    if (!id) return;
+    var idx = runtime.selectedIngredients.indexOf(id);
+    if (idx === -1) {
+      runtime.selectedIngredients.push(id);
+    } else {
+      runtime.selectedIngredients.splice(idx, 1);
+    }
+    if (!runtime.backendBase) saveLocalState();
+    renderIngredients();
+    renderRecipesList();
+  }
+
+  function renderIngredientDropdown() {
+    var dropdown = document.getElementById("ingredient-dropdown");
+    if (!dropdown) return;
+    if (!runtime.ingredientDropdownOpen) {
+      dropdown.classList.add("is-hidden");
+      return;
+    }
+
+    var q = runtime.ingredientQuery.trim().toLowerCase();
+    var filtered = runtime.ingredients.filter(function (ing) {
+      if (!q) return true;
+      return (
+        ing.name.toLowerCase().indexOf(q) !== -1 ||
+        ing.id.toLowerCase().indexOf(q) !== -1 ||
+        ing.group.toLowerCase().indexOf(q) !== -1
+      );
+    });
+
+    if (filtered.length === 0) {
+      dropdown.innerHTML = '<div class="ing-dropdown-empty">Bahan "' + escapeHtml(runtime.ingredientQuery.trim()) + '" belum ada dalam daftar</div>';
+      dropdown.classList.remove("is-hidden");
+      return;
+    }
+
+    var groups =
+      runtime.config.ingredientGroups ||
+      DATA.CONFIG.ingredientGroups ||
+      ["Karbohidrat", "Protein", "Sayur & Buah", "Bumbu & Pelengkap"];
+
+    dropdown.innerHTML = groups
       .map(function (group) {
-        var items = runtime.ingredients.filter(function (ing) {
+        var items = filtered.filter(function (ing) {
           return ing.group === group;
         });
+        if (items.length === 0) return "";
         return (
-          '<div class="group-block">' +
-          '<p class="group-title">' +
+          '<div class="ing-dropdown-section">' +
+          '<div class="ing-dropdown-group">' +
           escapeHtml(group) +
-          "</p>" +
-          '<div class="chip-row">' +
+          "</div>" +
           items
             .map(function (ing) {
-              var active = runtime.selectedIngredients.indexOf(ing.id) !== -1;
+              var selected = runtime.selectedIngredients.indexOf(ing.id) !== -1;
               return (
-                '<button type="button" class="chip ing-chip ' +
-                (active ? "is-active" : "") +
+                '<button type="button" class="ing-option ' +
+                (selected ? "is-selected" : "") +
+                '" role="option" aria-selected="' +
+                (selected ? "true" : "false") +
                 '" data-ing-id="' +
                 escapeHtml(ing.id) +
-                '" aria-pressed="' +
-                (active ? "true" : "false") +
-                '"><span>' +
+                '">' +
+                "<span>" +
                 escapeHtml(ing.name) +
-                "</span></button>"
+                "</span>" +
+                '<span class="ing-option-meta">' +
+                (selected ? ICONS.check + "<span>Dipilih</span>" : "<span>+ Tambah</span>") +
+                "</span>" +
+                "</button>"
               );
             })
             .join("") +
-          "</div>" +
           "</div>"
+        );
+      })
+      .join("");
+
+    dropdown.classList.remove("is-hidden");
+  }
+
+  function renderIngredients() {
+    var pillsEl = document.getElementById("selected-ingredients-pills");
+    var quickEl = document.getElementById("ingredient-quick-picks");
+    var countEl = document.getElementById("selected-ingredients-count");
+    var resetBtn = document.getElementById("btn-clear-ingredients");
+    if (!pillsEl || !quickEl || !countEl || !resetBtn) return;
+
+    var ingMap = {};
+    runtime.ingredients.forEach(function (ing) {
+      ingMap[ing.id] = ing;
+    });
+
+    if (runtime.selectedIngredients.length > 0) {
+      pillsEl.innerHTML = runtime.selectedIngredients
+        .map(function (id) {
+          var ing = ingMap[id];
+          var label = ing ? ing.name : id;
+          return (
+            '<button type="button" class="selected-ing-pill" data-ing-id="' +
+            escapeHtml(id) +
+            '" aria-label="Hapus ' +
+            escapeHtml(label) +
+            '">' +
+            "<span>" +
+            escapeHtml(label) +
+            "</span>" +
+            ICONS.x +
+            "</button>"
+          );
+        })
+        .join("");
+      pillsEl.classList.remove("is-hidden");
+    } else {
+      pillsEl.innerHTML = "";
+      pillsEl.classList.add("is-hidden");
+    }
+
+    var quickItems = QUICK_INGREDIENT_IDS.map(function (id) {
+      return ingMap[id];
+    }).filter(Boolean);
+    quickEl.innerHTML = quickItems
+      .map(function (ing) {
+        var active = runtime.selectedIngredients.indexOf(ing.id) !== -1;
+        return (
+          '<button type="button" class="chip ing-chip ' +
+          (active ? "is-active" : "") +
+          '" data-ing-id="' +
+          escapeHtml(ing.id) +
+          '" aria-pressed="' +
+          (active ? "true" : "false") +
+          '"><span>' +
+          escapeHtml(ing.name) +
+          "</span></button>"
         );
       })
       .join("");
@@ -1130,6 +1236,8 @@
       countEl.textContent = "Pilih bahan sisa untuk mengurutkan resep paling sesuai";
       resetBtn.classList.add("is-hidden");
     }
+
+    renderIngredientDropdown();
   }
 
   function getScoredRecipes() {
@@ -1140,18 +1248,23 @@
 
     var selected = runtime.selectedIngredients;
     var method = runtime.recipeMethod;
+    var cookbook = runtime.recipeCookbook;
     var q = runtime.recipeSearch.trim().toLowerCase();
 
     var scored = runtime.recipes
       .filter(function (rec) {
         if (method !== "Semua Alat" && rec.method !== method) return false;
+        if (cookbook !== "all" && (rec.cookbookId || "mustika-rasa") !== cookbook) return false;
         if (q) {
           var ingNames = rec.ingredients
             .map(function (id) {
               return ingMap[id] || id;
             })
             .join(" ");
-          var hay = [rec.title, rec.method, ingNames].concat(rec.nutritionTags || []).join(" ").toLowerCase();
+          var hay = [rec.title, rec.method, rec.cookbookTitle || "", ingNames]
+            .concat(rec.nutritionTags || [])
+            .join(" ")
+            .toLowerCase();
           if (hay.indexOf(q) === -1) return false;
         }
         return true;
@@ -1203,7 +1316,7 @@
     if (list.length === 0) {
       container.innerHTML =
         '<div class="empty-state">' +
-        "<p>Tidak ada resep yang sesuai dengan pencarian dan alat masak ini</p>" +
+        "<p>Tidak ada resep yang sesuai dengan pencarian, buku resep, dan alat masak ini</p>" +
         '<button type="button" class="btn btn-secondary" id="btn-reset-recipe-filter">Reset filter resep</button>' +
         "</div>";
       var btn = document.getElementById("btn-reset-recipe-filter");
@@ -1211,9 +1324,11 @@
         btn.addEventListener("click", function () {
           runtime.recipeSearch = "";
           runtime.recipeMethod = "Semua Alat";
+          runtime.recipeCookbook = "all";
           var input = document.getElementById("recipe-search");
           if (input) input.value = "";
           syncFilterChips("#recipe-method-chips", "data-method", "Semua Alat");
+          syncFilterChips("#recipe-cookbook-chips", "data-cookbook", "all");
           renderRecipesList();
         });
       }
@@ -1258,6 +1373,9 @@
           .join("");
 
         var shareUrl = rec.shareWhatsappUrl || buildRecipeShareUrl(rec);
+        var cbId = rec.cookbookId || "mustika-rasa";
+        var cbTitle = rec.cookbookTitle || (cbId === "isi-piringku" ? "Panduan Isi Piringku" : "Mustika Rasa (1967)");
+        var cbClass = cbId === "isi-piringku" ? "is-piringku" : "is-mustika";
 
         return (
           '<article class="surplus-card">' +
@@ -1267,12 +1385,16 @@
           ICONS.utensils +
           "<span>" +
           escapeHtml(rec.method) +
-          "</span></span>" +
-          '<span class="mono-count">' +
-          escapeHtml(rec.prepTime) +
           " • " +
-          (rec.servings || 1) +
-          " porsi</span>" +
+          escapeHtml(rec.prepTime) +
+          "</span></span>" +
+          '<span class="cookbook-badge ' +
+          cbClass +
+          '">' +
+          ICONS.book +
+          "<span>" +
+          escapeHtml(cbTitle) +
+          "</span></span>" +
           "</div>" +
           '<h3 class="card-title">' +
           escapeHtml(rec.title) +
@@ -1286,6 +1408,8 @@
           '<div class="detail-list"><div class="detail-row"><span class="detail-icon">' +
           ICONS.clock +
           "</span><span>" +
+          (rec.servings || 1) +
+          " porsi • " +
           rec.kcal +
           " kcal • Hemat " +
           formatRupiah(rec.moneySavedRp) +
@@ -1734,6 +1858,18 @@
     };
 
     if (bodyEl) {
+      var cbBanner = recipe.cookbookTitle
+        ? '<div class="cookbook-modal-banner">' +
+          '<span class="cookbook-modal-title">' +
+          ICONS.book +
+          "<span>Sumber: " +
+          escapeHtml(recipe.cookbookTitle) +
+          "</span></span>" +
+          (recipe.cookbookNote
+            ? '<span class="cookbook-modal-note">' + escapeHtml(recipe.cookbookNote) + "</span>"
+            : "") +
+          "</div>"
+        : "";
       bodyEl.innerHTML =
         '<div class="list-meta">' +
         "<span>" +
@@ -1747,6 +1883,7 @@
         recipe.kcal +
         " kcal</span>" +
         "</div>" +
+        cbBanner +
         '<div class="isi-piringku-box">' +
         '<div class="list-meta">' +
         '<strong style="font-size:14px;font-weight:600">Komposisi Isi Piringku</strong>' +
@@ -2146,7 +2283,7 @@
     var category = document.getElementById("post-category").value;
     var priceType = document.getElementById("post-price-type").value;
     var priceAmount =
-      priceType === "tebus" ? Number(document.getElementById("post-price-amount").value || 5000) : 0;
+      priceType === "tebus" ? Number(document.getElementById("post-price-amount").value || 12000) : 0;
     var portions = Number(document.getElementById("post-portions").value || 1);
     var pickupWindow = document.getElementById("post-pickup-window").value.trim();
     var location = document.getElementById("post-location").value.trim();
@@ -2230,7 +2367,7 @@
 
     var gramsPerPortion = DEFAULT_GRAMS_BY_CATEGORY[category] || 320;
     var estimatedRetail =
-      priceType === "tebus" ? Math.max(18000, priceAmount + 10000) : 20000;
+      priceType === "tebus" ? Math.round(priceAmount / 0.75 / 500) * 500 : 20000;
 
     var createdLocal = {
       id: "sp-" + Date.now().toString(36),
@@ -2461,24 +2598,75 @@
       handleUpdateClaimStatus(btn.getAttribute("data-code"), btn.getAttribute("data-next"));
     });
 
-    // Recipes filters & ingredient picker
-    document.getElementById("ingredient-groups").addEventListener("click", function (e) {
+    // Recipes filters & searchbar ingredient picker
+    var ingSearchInput = document.getElementById("ingredient-search-input");
+    var ingDropdown = document.getElementById("ingredient-dropdown");
+    var ingCombobox = document.getElementById("ingredient-combobox");
+
+    ingSearchInput.addEventListener("focus", function () {
+      runtime.ingredientDropdownOpen = true;
+      renderIngredientDropdown();
+    });
+
+    ingSearchInput.addEventListener("input", function (e) {
+      runtime.ingredientQuery = e.target.value;
+      runtime.ingredientDropdownOpen = true;
+      renderIngredientDropdown();
+    });
+
+    ingSearchInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        var firstOpt = ingDropdown.querySelector(".ing-option");
+        if (firstOpt) {
+          toggleIngredientSelection(firstOpt.getAttribute("data-ing-id"));
+          runtime.ingredientQuery = "";
+          ingSearchInput.value = "";
+          runtime.ingredientDropdownOpen = true;
+          renderIngredientDropdown();
+        }
+      } else if (e.key === "Escape") {
+        runtime.ingredientDropdownOpen = false;
+        renderIngredientDropdown();
+        ingSearchInput.blur();
+      }
+    });
+
+    ingDropdown.addEventListener("click", function (e) {
+      var btn = e.target.closest(".ing-option");
+      if (!btn) return;
+      toggleIngredientSelection(btn.getAttribute("data-ing-id"));
+      runtime.ingredientQuery = "";
+      ingSearchInput.value = "";
+      runtime.ingredientDropdownOpen = true;
+      renderIngredientDropdown();
+      ingSearchInput.focus();
+    });
+
+    document.getElementById("selected-ingredients-pills").addEventListener("click", function (e) {
+      var btn = e.target.closest(".selected-ing-pill");
+      if (!btn) return;
+      toggleIngredientSelection(btn.getAttribute("data-ing-id"));
+    });
+
+    document.getElementById("ingredient-quick-picks").addEventListener("click", function (e) {
       var btn = e.target.closest(".ing-chip");
       if (!btn) return;
-      var id = btn.getAttribute("data-ing-id");
-      var idx = runtime.selectedIngredients.indexOf(id);
-      if (idx === -1) {
-        runtime.selectedIngredients.push(id);
-      } else {
-        runtime.selectedIngredients.splice(idx, 1);
+      toggleIngredientSelection(btn.getAttribute("data-ing-id"));
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!runtime.ingredientDropdownOpen) return;
+      if (ingCombobox && !ingCombobox.contains(e.target)) {
+        runtime.ingredientDropdownOpen = false;
+        renderIngredientDropdown();
       }
-      if (!runtime.backendBase) saveLocalState();
-      renderIngredients();
-      renderRecipesList();
     });
 
     document.getElementById("btn-clear-ingredients").addEventListener("click", function () {
       runtime.selectedIngredients = [];
+      runtime.ingredientQuery = "";
+      if (ingSearchInput) ingSearchInput.value = "";
       if (!runtime.backendBase) saveLocalState();
       renderIngredients();
       renderRecipesList();
@@ -2489,6 +2677,14 @@
       if (!btn) return;
       runtime.recipeMethod = btn.getAttribute("data-method");
       syncFilterChips("#recipe-method-chips", "data-method", runtime.recipeMethod);
+      renderRecipesList();
+    });
+
+    document.getElementById("recipe-cookbook-chips").addEventListener("click", function (e) {
+      var btn = e.target.closest(".chip");
+      if (!btn) return;
+      runtime.recipeCookbook = btn.getAttribute("data-cookbook");
+      syncFilterChips("#recipe-cookbook-chips", "data-cookbook", runtime.recipeCookbook);
       renderRecipesList();
     });
 

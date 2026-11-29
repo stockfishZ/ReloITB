@@ -156,7 +156,8 @@ describe("ReloITB Backend API", () => {
       );
       expect(res.body.data.whatsapp).toBe("6281234567890");
       expect(res.body.data.portionsLeft).toBe(5);
-      expect(res.body.data.savingsPerPortionRp).toBeGreaterThanOrEqual(10000);
+      expect(res.body.data.estimatedRetailValueRp).toBe(26500);
+      expect(res.body.data.savingsPerPortionRp).toBe(6500);
 
       const claimNewRes = await request(app)
         .post(`/api/v1/surplus/${res.body.data.id}/claims`)
@@ -265,17 +266,25 @@ describe("ReloITB Backend API", () => {
   });
 
   describe("4. Recipes & Ingredients (Olahan Sisa & Gizi)", () => {
-    it("returns grouped ingredients and ranks recipes accurately by match %", async () => {
+    it("returns grouped ingredients and ranks recipes accurately by match %, method, and cookbook", async () => {
       const ingRes = await request(app).get("/api/v1/ingredients");
       expect(ingRes.status).toBe(200);
-      expect(ingRes.body.data.items).toHaveLength(16);
+      expect(ingRes.body.data.items).toHaveLength(34);
       expect(Object.keys(ingRes.body.data.grouped)).toEqual([
         "Karbohidrat",
         "Protein",
-        "Sayur & Buah"
+        "Sayur & Buah",
+        "Bumbu & Pelengkap"
       ]);
 
-      // rc-5 (Roti Panggang Pisang Kayu Manis) needs exactly ["roti", "pisang", "keju"]
+      const ingSearchRes = await request(app)
+        .get("/api/v1/ingredients")
+        .query({ q: "kangkung" });
+      expect(ingSearchRes.status).toBe(200);
+      expect(ingSearchRes.body.data.items).toHaveLength(1);
+      expect(ingSearchRes.body.data.items[0].id).toBe("kangkung");
+
+      // rc-5 (Roti Panggang Pisang Keju) needs exactly ["roti", "pisang", "keju"]
       const matchRes = await request(app)
         .get("/api/v1/recipes")
         .query({ ingredients: "roti,pisang,keju" });
@@ -289,8 +298,26 @@ describe("ReloITB Backend API", () => {
         .get("/api/v1/recipes")
         .query({ method: "Rice Cooker" });
       expect(rcRes.status).toBe(200);
-      expect(rcRes.body.data).toHaveLength(4);
+      expect(rcRes.body.data).toHaveLength(6);
       expect(rcRes.body.data.every((r: any) => r.method === "Rice Cooker")).toBe(true);
+
+      const mustikaRes = await request(app)
+        .get("/api/v1/recipes")
+        .query({ cookbook: "mustika-rasa" });
+      expect(mustikaRes.status).toBe(200);
+      expect(mustikaRes.body.data).toHaveLength(7);
+      expect(
+        mustikaRes.body.data.every((r: any) => r.cookbookId === "mustika-rasa")
+      ).toBe(true);
+
+      const piringRes = await request(app)
+        .get("/api/v1/recipes")
+        .query({ cookbook: "isi-piringku" });
+      expect(piringRes.status).toBe(200);
+      expect(piringRes.body.data).toHaveLength(7);
+      expect(
+        piringRes.body.data.every((r: any) => r.cookbookId === "isi-piringku")
+      ).toBe(true);
     });
 
     it("logs cooked recipe, updates impact, enforces duplicate cooldown, and lists cook logs", async () => {

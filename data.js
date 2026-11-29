@@ -24,7 +24,21 @@ window.RELOITB_DATA = {
     },
     categories: ["Makanan Matang", "Snack", "Bahan Segar"],
     cookingMethods: ["Semua Alat", "Teflon", "Rice Cooker"],
-    ingredientGroups: ["Karbohidrat", "Protein", "Sayur & Buah"],
+    ingredientGroups: ["Karbohidrat", "Protein", "Sayur & Buah", "Bumbu & Pelengkap"],
+    cookbooks: [
+      {
+        id: "mustika-rasa",
+        title: "Mustika Rasa (1967)",
+        publisher: "Departemen Pertanian RI",
+        summary: "Adaptasi resep klasik rumahan Nusantara untuk porsi harian anak kos"
+      },
+      {
+        id: "isi-piringku",
+        title: "Panduan Isi Piringku",
+        publisher: "Kementerian Kesehatan RI",
+        summary: "Adaptasi menu gizi seimbang pangan lokal yang praktis dan terjangkau"
+      }
+    ],
     pickupChecklist: [
       "Tunjukkan kode klaim (RLO-XXXX) ke penyedia saat tiba di lokasi.",
       "Ambil dalam rentang waktu pengambilan yang disepakati.",
@@ -39,7 +53,7 @@ window.RELOITB_DATA = {
       vendor: "Dago Artisanal Bakery",
       category: "Snack",
       priceType: "tebus",
-      priceAmount: 5000,
+      priceAmount: 16000,
       portionsLeft: 7,
       totalPortions: 10,
       gramsPerPortion: 220,
@@ -89,7 +103,7 @@ window.RELOITB_DATA = {
       vendor: "Warung Berkah Kantin Salman",
       category: "Makanan Matang",
       priceType: "tebus",
-      priceAmount: 5000,
+      priceAmount: 14000,
       portionsLeft: 6,
       totalPortions: 8,
       gramsPerPortion: 380,
@@ -114,7 +128,7 @@ window.RELOITB_DATA = {
       vendor: "Lapak Bu Ani — Pasar Simpang Dago",
       category: "Bahan Segar",
       priceType: "tebus",
-      priceAmount: 5000,
+      priceAmount: 13000,
       portionsLeft: 5,
       totalPortions: 6,
       gramsPerPortion: 750,
@@ -139,7 +153,7 @@ window.RELOITB_DATA = {
       vendor: "Warung Tamansari Jaya",
       category: "Makanan Matang",
       priceType: "tebus",
-      priceAmount: 5000,
+      priceAmount: 12000,
       portionsLeft: 4,
       totalPortions: 6,
       gramsPerPortion: 360,
@@ -189,121 +203,154 @@ window.RELOITB_DATA = {
     { id: "nasi", name: "Nasi Sisa", group: "Karbohidrat" },
     { id: "roti", name: "Roti Tawar", group: "Karbohidrat" },
     { id: "kentang", name: "Kentang", group: "Karbohidrat" },
-    { id: "mie", name: "Mie / Bihun", group: "Karbohidrat" },
-    { id: "telur", name: "Telur Ayam", group: "Protein" },
+    { id: "mie", name: "Mie Rebus / Instan", group: "Karbohidrat" },
+    { id: "bihun", name: "Bihun / Soun", group: "Karbohidrat" },
+    { id: "jagung", name: "Jagung Manis", group: "Karbohidrat" },
+    { id: "singkong", name: "Singkong / Ubi", group: "Karbohidrat" },
+    { id: "oat", name: "Oatmeal", group: "Karbohidrat" },
+    { id: "telur", name: "Telur", group: "Protein" },
     { id: "tempe", name: "Tempe", group: "Protein" },
     { id: "tahu", name: "Tahu", group: "Protein" },
-    { id: "keju", name: "Keju / Susu", group: "Protein" },
-    { id: "ayam", name: "Ayam Suwir", group: "Protein" },
-    { id: "bayam", name: "Bayam / Batangnya", group: "Sayur & Buah" },
+    { id: "ayam", name: "Ayam Suwir / Sisa", group: "Protein" },
+    { id: "keju", name: "Keju", group: "Protein" },
+    { id: "teri", name: "Ikan Teri / Pindang", group: "Protein" },
+    { id: "sosis", name: "Sosis / Kornet", group: "Protein" },
+    { id: "kacang-tanah", name: "Kacang Tanah", group: "Protein" },
+    { id: "bayam", name: "Bayam", group: "Sayur & Buah" },
+    { id: "kangkung", name: "Kangkung", group: "Sayur & Buah" },
+    { id: "sawi", name: "Sawi Hijau / Pakcoy", group: "Sayur & Buah" },
     { id: "wortel", name: "Wortel", group: "Sayur & Buah" },
-    { id: "kol", name: "Kol / Sawi Layu", group: "Sayur & Buah" },
-    { id: "tomat", name: "Tomat Matang", group: "Sayur & Buah" },
-    { id: "pisang", name: "Pisang Kematangan", group: "Sayur & Buah" },
-    { id: "bawang", name: "Bawang Merah/Putih", group: "Sayur & Buah" },
-    { id: "daun-bawang", name: "Daun Bawang", group: "Sayur & Buah" }
+    { id: "kol", name: "Kol / Kubis", group: "Sayur & Buah" },
+    { id: "tauge", name: "Tauge", group: "Sayur & Buah" },
+    { id: "buncis", name: "Buncis", group: "Sayur & Buah" },
+    { id: "tomat", name: "Tomat", group: "Sayur & Buah" },
+    { id: "terong", name: "Terong", group: "Sayur & Buah" },
+    { id: "timun", name: "Timun", group: "Sayur & Buah" },
+    { id: "labu-siam", name: "Labu Siam", group: "Sayur & Buah" },
+    { id: "pisang", name: "Pisang Matang", group: "Sayur & Buah" },
+    { id: "bawang", name: "Bawang Merah & Putih", group: "Bumbu & Pelengkap" },
+    { id: "daun-bawang", name: "Daun Bawang", group: "Bumbu & Pelengkap" },
+    { id: "cabai", name: "Cabai Rawit / Merah", group: "Bumbu & Pelengkap" },
+    { id: "kecap", name: "Kecap Manis", group: "Bumbu & Pelengkap" },
+    { id: "santan", name: "Santan / Susu Cair", group: "Bumbu & Pelengkap" },
+    { id: "jahe-kunyit", name: "Jahe / Kunyit / Serai", group: "Bumbu & Pelengkap" }
   ],
 
   RECIPES: [
     {
       id: "rc-1",
-      title: "Nasi Goreng Sayur Tempe",
+      title: "Nasi Goreng Kampung Sayur Tempe",
+      cookbookId: "mustika-rasa",
+      cookbookTitle: "Mustika Rasa (1967)",
+      cookbookNote: "Adaptasi Nasi Goreng Kampung klasik Nusantara dengan tambahan tempe dan sayur sisa",
       prepTime: "12 menit",
       prepMinutes: 12,
       method: "Teflon",
       servings: 1,
-      ingredients: ["nasi", "tempe", "telur", "wortel", "kol", "bawang"],
+      ingredients: ["nasi", "telur", "tempe", "wortel", "kol", "timun", "bawang", "kecap"],
       nutritionTags: ["Karbohidrat", "Protein Nabati & Hewani", "Serat"],
       isiPiringku: {
         karbohidrat: "1 piring nasi sisa (±150g)",
         protein: "Telur orak-arik + tempe dadu",
-        seratVitamin: "Wortel & irisan kol/sawi"
+        seratVitamin: "Wortel, irisan kol & timun segar"
       },
       kcal: 470,
       wasteSavedGrams: 320,
       moneySavedRp: 14000,
       steps: [
-        "Potong dadu tempe sisa, iris tipis kol/sawi layu dan wortel agar cepat matang.",
-        "Tumis bawang merah/putih dengan 1 sdm minyak hingga harum, lalu orak-arik telur.",
+        "Potong dadu tempe sisa, iris tipis kol dan wortel agar cepat matang.",
+        "Tumis bawang merah dan bawang putih dengan 1 sdm minyak hingga harum, lalu orak-arik telur.",
         "Masukkan tempe dan wortel, aduk 2 menit sampai agak lunak.",
-        "Tuang nasi sisa semalam, tambahkan kecap manis, garam, dan merica, lalu masak dengan api sedang hingga berasap harum."
+        "Tuang nasi sisa semalam, tambahkan kecap manis, kol, dan garam; sajikan dengan irisan timun."
       ]
     },
     {
       id: "rc-2",
-      title: "Bola-Bola Nasi Keju / Telur",
-      prepTime: "15 menit",
-      prepMinutes: 15,
+      title: "Orek Tempe Buncis Kecap",
+      cookbookId: "mustika-rasa",
+      cookbookTitle: "Mustika Rasa (1967)",
+      cookbookNote: "Adaptasi Tumis Tempe Nusantara sederhana dengan buncis dan kecap manis",
+      prepTime: "12 menit",
+      prepMinutes: 12,
       method: "Teflon",
       servings: 2,
-      ingredients: ["nasi", "telur", "keju", "wortel", "daun-bawang"],
-      nutritionTags: ["Karbohidrat", "Protein & Kalsium", "Serat Ringan"],
+      ingredients: ["tempe", "buncis", "bawang", "cabai", "kecap", "nasi"],
+      nutritionTags: ["Protein Nabati", "Serat Sayur", "Tahan Seharian"],
       isiPiringku: {
-        karbohidrat: "Nasi sisa pulen (±140g)",
-        protein: "Telur kocok & isian keju/telur rebus",
-        seratVitamin: "Wortel parut & daun bawang"
+        karbohidrat: "Disajikan bersama nasi hangat",
+        protein: "Tempe potong dadu (±150g)",
+        seratVitamin: "Irisan serong buncis & cabai"
       },
-      kcal: 390,
+      kcal: 360,
       wasteSavedGrams: 260,
-      moneySavedRp: 12000,
+      moneySavedRp: 11000,
       steps: [
-        "Haluskan sedikit nasi sisa hangat atau campur langsung dengan wortel parut, irisan daun bawang, garam, dan lada.",
-        "Ambil segenggam nasi, isi bagian tengahnya dengan potongan keju atau telur rebus cincang, lalu bulatkan.",
-        "Celupkan bola nasi ke dalam kocokan telur.",
-        "Panggang di teflon dengan sedikit minyak sambil dibolak-balik hingga permukaannya keemasan dan renyah."
+        "Potong dadu tempe dan iris serong buncis serta cabai.",
+        "Tumis bawang merah, bawang putih, dan cabai dengan 1 sdm minyak hingga harum.",
+        "Masukkan tempe hingga bagian luar agak kering keemasan.",
+        "Tambahkan buncis, kecap manis, dan 3 sdm air lalu masak hingga bumbu meresap."
       ]
     },
     {
       id: "rc-3",
-      title: "Omelet Sayur Layu Anti-Mubazir",
-      prepTime: "10 menit",
-      prepMinutes: 10,
+      title: "Perkedel Kentang Tahu Daun Bawang",
+      cookbookId: "mustika-rasa",
+      cookbookTitle: "Mustika Rasa (1967)",
+      cookbookNote: "Adaptasi Perkedel Kentang rumahan dengan tambahan tahu lumat tinggi protein",
+      prepTime: "15 menit",
+      prepMinutes: 15,
       method: "Teflon",
-      servings: 1,
-      ingredients: ["telur", "kol", "wortel", "tomat", "daun-bawang", "bawang"],
-      nutritionTags: ["Protein Tinggi", "Serat & Vitamin", "Rendah Limbah"],
+      servings: 2,
+      ingredients: ["kentang", "tahu", "telur", "daun-bawang", "bawang"],
+      nutritionTags: ["Karbohidrat", "Protein Nabati & Telur", "Lauk Hemat"],
       isiPiringku: {
-        karbohidrat: "Padukan dengan nasi/roti pendamping (opsional)",
-        protein: "2 butir telur ayam",
-        seratVitamin: "Kol, wortel, tomat & daun bawang"
+        karbohidrat: "Kentang rebus/kukus lumat",
+        protein: "Tahu lumat & baluran telur kocok",
+        seratVitamin: "Daun bawang & bawang tumis"
       },
-      kcal: 280,
-      wasteSavedGrams: 220,
-      moneySavedRp: 10000,
+      kcal: 340,
+      wasteSavedGrams: 270,
+      moneySavedRp: 11500,
       steps: [
-        "Cuci bersih kol, wortel, atau tomat yang mulai layu, lalu iris tipis atau cincang kecil.",
-        "Kocok 2 butir telur dengan garam, lada, dan irisan daun bawang.",
-        "Tumis sebentar irisan sayur dengan sedikit minyak di teflon agar layu merata dan manis alami keluar.",
-        "Tuang kocokan telur di atas sayur, tutup teflon 3 menit dengan api kecil, balik sekali hingga matang."
+        "Lumatkan kentang matang dan tahu putih tiris di dalam mangkuk.",
+        "Campurkan irisan daun bawang, bawang putih halus/tumis, garam, dan lada.",
+        "Bentuk pipih bulat, lalu celupkan ke kocokan telur.",
+        "Goreng sebentar di teflon minyak tipis hingga kedua sisi keemasan."
       ]
     },
     {
       id: "rc-4",
-      title: "Tumis Batang Bayam & Tahu",
+      title: "Tumis Kangkung Teri Sederhana",
+      cookbookId: "mustika-rasa",
+      cookbookTitle: "Mustika Rasa (1967)",
+      cookbookNote: "Adaptasi Oseng Kangkung klasik dipadukan dengan ikan teri gurih dan tomat",
       prepTime: "10 menit",
       prepMinutes: 10,
       method: "Teflon",
       servings: 2,
-      ingredients: ["bayam", "tahu", "bawang", "tomat"],
-      nutritionTags: ["Protein Nabati", "Serat & Zat Besi", "Menu Pendamping"],
+      ingredients: ["kangkung", "teri", "tomat", "bawang", "cabai", "nasi"],
+      nutritionTags: ["Zat Besi & Kalsium", "Protein Ikan", "Cepat Saji"],
       isiPiringku: {
-        karbohidrat: "Pelengkap nasi hangat saat makan",
-        protein: "Tahu goreng setengah matang",
-        seratVitamin: "Batang & daun bayam serta tomat (zat besi & vit C)"
+        karbohidrat: "Disantap bersama nasi hangat",
+        protein: "Ikan teri sangrai/goreng renyah",
+        seratVitamin: "Batang & daun kangkung beserta tomat"
       },
-      kcal: 230,
-      wasteSavedGrams: 250,
-      moneySavedRp: 9000,
+      kcal: 290,
+      wasteSavedGrams: 240,
+      moneySavedRp: 10500,
       steps: [
-        "Jangan buang batang bayam yang masih muda: kupas sedikit serat luarnya yang keras, lalu potong serong 3 cm.",
-        "Potong dadu tahu putih/kuning, goreng setengah matang di teflon.",
-        "Tumis bawang iris dan tomat hingga layu, masukkan batang bayam terlebih dahulu dengan 3 sdm air.",
-        "Setelah batang empuk, masukkan daun bayam dan tahu, bumbui garam/saus tiram, masak 1 menit saja agar vitamin terjaga."
+        "Siangi kangkung (belah batang mudanya agar ikut termakan), cuci tiriskan.",
+        "Tumis bawang merah, bawang putih, cabai, dan ikan teri hingga wangi.",
+        "Masukkan irisan tomat dan batang kangkung lebih dulu dengan 3 sdm air.",
+        "Tambahkan daun kangkung, aduk cepat 1 menit agar tetap hijau segar lalu angkat."
       ]
     },
     {
       id: "rc-5",
-      title: "Roti Panggang Pisang Kayu Manis",
+      title: "Roti Panggang Pisang Keju",
+      cookbookId: "isi-piringku",
+      cookbookTitle: "Panduan Isi Piringku",
+      cookbookNote: "Adaptasi sarapan cepat Isi Piringku memadukan gandum, protein susu/keju, dan buah matang",
       prepTime: "8 menit",
       prepMinutes: 8,
       method: "Teflon",
@@ -312,161 +359,260 @@ window.RELOITB_DATA = {
       nutritionTags: ["Karbohidrat", "Kalium & Serat Buah", "Sarapan Cepat"],
       isiPiringku: {
         karbohidrat: "2 lembar roti tawar",
-        protein: "Olesan keju / susu",
-        seratVitamin: "Irisan pisang matang (kalium & serat buah)"
+        protein: "Parutan keju cheddar",
+        seratVitamin: "Irisan pisang matang alami"
       },
       kcal: 340,
       wasteSavedGrams: 200,
       moneySavedRp: 11000,
       steps: [
-        "Iris tipis pisang yang kulitnya sudah berbintik cokelat (rasanya justru paling manis alami tanpa tambahan gula banyak).",
-        "Olesi tipis permukaan roti tawar hampir kedaluwarsa dengan margarin atau susu kental/keju.",
-        "Susun irisan pisang di atas roti, taburi bubuk kayu manis (opsional).",
-        "Panggang di teflon api kecil hingga bagian bawah renyah dan pisang terkaramelisasi lembut."
+        "Iris tipis pisang berbintik cokelat yang rasanya sudah manis alami.",
+        "Susun irisan pisang dan parutan keju di atas roti tawar yang hampir kedaluwarsa.",
+        "Lipat atau tutup dengan selembar roti lainnya.",
+        "Panggang di teflon api kecil hingga permukaan garing dan keju meleleh."
       ]
     },
     {
       id: "rc-6",
-      title: "Perkedel Nasi Sisa",
-      prepTime: "15 menit",
-      prepMinutes: 15,
+      title: "Mie atau Bihun Goreng Sayur Ayam",
+      cookbookId: "mustika-rasa",
+      cookbookTitle: "Mustika Rasa (1967)",
+      cookbookNote: "Adaptasi Mie/Bihun Goreng Jawa rumahan untuk menghabiskan sisa sayuran kulkas",
+      prepTime: "12 menit",
+      prepMinutes: 12,
       method: "Teflon",
-      servings: 2,
-      ingredients: ["nasi", "telur", "daun-bawang", "bawang", "kentang"],
-      nutritionTags: ["Karbohidrat", "Protein", "Lauk Hemat"],
+      servings: 1,
+      ingredients: ["mie", "bihun", "ayam", "kol", "wortel", "daun-bawang", "kecap", "bawang"],
+      nutritionTags: ["Karbohidrat", "Protein Ayam", "Serat Sayur"],
       isiPiringku: {
-        karbohidrat: "Nasi sisa & kentang rebus lumat",
-        protein: "1 butir telur pengikat adonan",
-        seratVitamin: "Daun bawang & bawang tumis"
+        karbohidrat: "Mie atau bihun seduh sisa stok",
+        protein: "Suwiran ayam matang",
+        seratVitamin: "Irisan kol, wortel & daun bawang"
       },
-      kcal: 360,
+      kcal: 450,
       wasteSavedGrams: 280,
-      moneySavedRp: 11000,
+      moneySavedRp: 13500,
       steps: [
-        "Lumatkan nasi sisa (bisa ditambah kentang rebus sisa jika ada) menggunakan sendok atau ulekan hingga agak pulen.",
-        "Campurkan irisan daun bawang, bawang goreng/tumis, 1 butir telur, garam, dan lada.",
-        "Bentuk pipih bulat sesuai ukuran perkedel.",
-        "Masak di teflon dengan minyak secukupnya sampai kedua sisi kecokelatan dan kokoh."
+        "Seduh atau rebus mie atau bihun hingga lunak lalu tiriskan.",
+        "Tumis bawang putih dan bawang merah hingga harum, masukkan wortel dan kol.",
+        "Tambahkan suwiran ayam sisa, mie/bihun, kecap manis, garam, dan merica.",
+        "Aduk merata dengan api besar selama 2 menit, taburi daun bawang sebelum disajikan."
       ]
     },
     {
       id: "rc-7",
-      title: "Sup Telur Tomat Kilat",
-      prepTime: "8 menit",
-      prepMinutes: 8,
-      method: "Rice Cooker",
-      servings: 1,
-      ingredients: ["telur", "tomat", "daun-bawang", "bawang"],
-      nutritionTags: ["Protein", "Vitamin C & Likopen", "Hidrasi Hangat"],
-      isiPiringku: {
-        karbohidrat: "Cocok disantap dengan nasi hangat",
-        protein: "Serabut telur dalam kuah kaldu",
-        seratVitamin: "Tomat matang (likopen & vit C) + daun bawang"
-      },
-      kcal: 210,
-      wasteSavedGrams: 210,
-      moneySavedRp: 9500,
-      steps: [
-        "Didihkan 350 ml air di rice cooker (mode Cook) bersama bawang putih geprek dan potongan tomat yang sudah sangat matang.",
-        "Setelah air mendidih dan tomat hancur memberi rasa gurih asam segar, tambahkan garam dan lada.",
-        "Tuang kocokan telur perlahan sambil diaduk memutar agar membentuk serabut lembut.",
-        "Taburi irisan daun bawang sebelum disajikan hangat bersama nasi."
-      ]
-    },
-    {
-      id: "rc-8",
-      title: "Orak-Arik Tempe Wortel",
-      prepTime: "12 menit",
-      prepMinutes: 12,
-      method: "Teflon",
-      servings: 2,
-      ingredients: ["tempe", "wortel", "telur", "bawang"],
-      nutritionTags: ["Protein Tinggi", "Serat & Vitamin A", "Tahan Seharian"],
-      isiPiringku: {
-        karbohidrat: "Lauk pendamping nasi kos",
-        protein: "Tempe sisa & telur orak-arik",
-        seratVitamin: "Wortel serut (vitamin A & serat)"
-      },
-      kcal: 350,
-      wasteSavedGrams: 240,
-      moneySavedRp: 10500,
-      steps: [
-        "Hancurkan kasar atau potong korek api kecil tempe sisa; serut atau potong korek api wortel.",
-        "Tumis bawang merah dan bawang putih hingga wangi, lalu masukkan tempe hingga setengah kering.",
-        "Tambahkan wortel dan 2 sdm air agar cepat empuk, lalu sisihkan di pinggir teflon.",
-        "Masukkan telur, orak-arik lalu aduk rata bersama tempe dan wortel dengan sedikit kecap manis dan garam."
-      ]
-    },
-    {
-      id: "rc-9",
-      title: "Nugget Nasi Sayur Kukus-Panggang",
+      title: "Nasi Liwet Teri Daun Bawang Rice Cooker",
+      cookbookId: "mustika-rasa",
+      cookbookTitle: "Mustika Rasa (1967)",
+      cookbookNote: "Adaptasi Nasi Liwet Sunda/Jawa dalam versi praktis panci rice cooker kos",
       prepTime: "20 menit",
       prepMinutes: 20,
       method: "Rice Cooker",
       servings: 2,
-      ingredients: ["nasi", "wortel", "ayam", "telur", "daun-bawang"],
-      nutritionTags: ["Karbohidrat", "Protein Lengkap", "Serat Sayur"],
+      ingredients: ["nasi", "teri", "bawang", "cabai", "daun-bawang", "jahe-kunyit"],
+      nutritionTags: ["Karbohidrat", "Protein & Kalsium", "Aromatik Nusantara"],
       isiPiringku: {
-        karbohidrat: "Nasi sisa padat kukus",
-        protein: "Ayam suwir & telur ayam",
-        seratVitamin: "Wortel parut & daun bawang"
+        karbohidrat: "Nasi aron berbumbu rempah",
+        protein: "Ikan teri goreng/sangrai",
+        seratVitamin: "Daun bawang, bawang, cabai & serai"
+      },
+      kcal: 420,
+      wasteSavedGrams: 290,
+      moneySavedRp: 13000,
+      steps: [
+        "Tumis atau sangrai sebentar bawang merah, bawang putih, cabai utuh, serai memar, dan ikan teri.",
+        "Campurkan tumisan beserta sedikit air kaldu dengan beras atau nasi aron di panci rice cooker.",
+        "Tekan tombol Cook dan masak hingga matang beraroma harum.",
+        "Aduk bersama irisan daun bawang sebelum disajikan hangat."
+      ]
+    },
+    {
+      id: "rc-8",
+      title: "Orak-Arik Telur Tauge Sawi & Tahu",
+      cookbookId: "isi-piringku",
+      cookbookTitle: "Panduan Isi Piringku",
+      cookbookNote: "Adaptasi menu seimbang Isi Piringku: separuh piring sayur tauge sawi, seperempat protein, seperempat karbohidrat",
+      prepTime: "10 menit",
+      prepMinutes: 10,
+      method: "Teflon",
+      servings: 1,
+      ingredients: ["telur", "tahu", "tauge", "sawi", "bawang", "nasi"],
+      nutritionTags: ["Protein Ganda", "Vitamin C & Folat", "Isi Piringku Seimbang"],
+      isiPiringku: {
+        karbohidrat: "1 porsi nasi hangat (±120g)",
+        protein: "Telur orak-arik + tahu dadu",
+        seratVitamin: "Tauge segar & sawi hijau (±150g)"
+      },
+      kcal: 380,
+      wasteSavedGrams: 260,
+      moneySavedRp: 12000,
+      steps: [
+        "Potong tahu dadu kecil dan goreng sebentar di teflon lalu sisihkan di pinggir.",
+        "Tumis bawang putih, masukkan telur dan buat orak-arik kasar.",
+        "Masukkan potongan sawi hijau dan tauge yang sudah dicuci bersih.",
+        "Bumbui garam, merica, dan sedikit kecap asin, aduk cepat 1 menit lalu santap bersama nasi."
+      ]
+    },
+    {
+      id: "rc-9",
+      title: "Nasi Tim Ayam Wortel Rice Cooker",
+      cookbookId: "isi-piringku",
+      cookbookTitle: "Panduan Isi Piringku",
+      cookbookNote: "Adaptasi menu lunak bergizi Isi Piringku untuk pemulihan tenaga kuliah padat",
+      prepTime: "18 menit",
+      prepMinutes: 18,
+      method: "Rice Cooker",
+      servings: 1,
+      ingredients: ["nasi", "ayam", "wortel", "daun-bawang", "bawang", "jahe-kunyit"],
+      nutritionTags: ["Karbohidrat", "Protein Ayam", "Vitamin A"],
+      isiPiringku: {
+        karbohidrat: "Nasi sisa dikukus lunak",
+        protein: "Ayam suwir kukus bumbu jahe",
+        seratVitamin: "Wortel dadu kecil & daun bawang"
       },
       kcal: 410,
       wasteSavedGrams: 300,
-      moneySavedRp: 15000,
+      moneySavedRp: 14500,
       steps: [
-        "Campur nasi sisa, suwiran ayam sisa, parutan wortel, irisan daun bawang, 1 butir telur, dan bumbu garam lada.",
-        "Padatkan adonan dalam mangkuk tahan panas lalu kukus menggunakan saringan kukusan rice cooker selama 12 menit.",
-        "Setelah agak dingin, potong kotak seperti nugget.",
-        "Bisa langsung dimakan atau dipanggang sebentar di teflon agar luarnya garing."
+        "Campurkan nasi sisa dengan 60 ml air hangat, potongan wortel kecil, dan sedikit jahe parut di mangkuk tahan panas.",
+        "Susun suwiran ayam sisa di dasar mangkuk agar meresap kaldu.",
+        "Kukus di atas saringan rice cooker atau langsung mode Cook selama 12-15 menit.",
+        "Taburi irisan daun bawang sebelum disajikan hangat."
       ]
     },
     {
       id: "rc-10",
-      title: "Puding Roti Sisa Rice Cooker",
-      prepTime: "18 menit",
-      prepMinutes: 18,
+      title: "Sup Telur Tomat Labu Siam Rice Cooker",
+      cookbookId: "isi-piringku",
+      cookbookTitle: "Panduan Isi Piringku",
+      cookbookNote: "Adaptasi sayur berkuah tinggi serat dan hidrasi dari Pedoman Gizi Seimbang Kemenkes",
+      prepTime: "12 menit",
+      prepMinutes: 12,
       method: "Rice Cooker",
       servings: 2,
-      ingredients: ["roti", "telur", "keju", "pisang"],
-      nutritionTags: ["Karbohidrat", "Protein & Kalsium", "Camilan Bergizi"],
+      ingredients: ["telur", "tomat", "labu-siam", "wortel", "daun-bawang", "bawang"],
+      nutritionTags: ["Rendah Kalori", "Serat & Antioksidan", "Hidrasi Hangat"],
       isiPiringku: {
-        karbohidrat: "Potongan roti tawar hampir kedaluwarsa",
-        protein: "Telur kocok, susu & parutan keju",
-        seratVitamin: "Irisan pisang matang alami"
+        karbohidrat: "Dapat dipadukan dengan nasi atau kentang",
+        protein: "Serabut 2 butir telur dalam kuah",
+        seratVitamin: "Labu siam, wortel, tomat & daun bawang"
       },
-      kcal: 380,
-      wasteSavedGrams: 230,
-      moneySavedRp: 13000,
+      kcal: 240,
+      wasteSavedGrams: 270,
+      moneySavedRp: 10500,
       steps: [
-        "Sobek-sobek roti tawar yang mulai mengeras dan tata di dalam panci rice cooker yang sudah diolesi sedikit margarin.",
-        "Kocok 1 butir telur dengan 150 ml susu cair (atau larutan susu bubuk/kental manis) dan sedikit gula.",
-        "Tuang campuran susu-telur ke atas roti, tambahkan irisan pisang atau parutan keju di atasnya.",
-        "Tekan tombol Cook pada rice cooker sekitar 12-15 menit (ulangi sekali jika masih basah) hingga matang lembut."
+        "Didihkan 400 ml air di rice cooker mode Cook bersama bawang putih geprek.",
+        "Masukkan potongan labu siam, wortel tipis, dan tomat hingga empuk.",
+        "Tuang kocokan telur perlahan sambil diaduk memutar membentuk serabut lembut.",
+        "Bumbui garam lada dan taburi daun bawang sebelum diangkat."
       ]
     },
     {
       id: "rc-11",
-      title: "Mie Goreng Kos Penyelamat Kulkas",
+      title: "Bubur Oat Pisang Santan Rice Cooker",
+      cookbookId: "isi-piringku",
+      cookbookTitle: "Panduan Isi Piringku",
+      cookbookNote: "Adaptasi sarapan serat larut dan lemak sehat lokal dengan pisang matang alami",
       prepTime: "10 menit",
       prepMinutes: 10,
       method: "Rice Cooker",
       servings: 1,
-      ingredients: ["mie", "telur", "kol", "bayam", "bawang"],
-      nutritionTags: ["Karbohidrat", "Protein", "Serat Sayur"],
+      ingredients: ["oat", "pisang", "santan", "kacang-tanah"],
+      nutritionTags: ["Serat Larut Oat", "Kalium Buah", "Protein Nabati"],
       isiPiringku: {
-        karbohidrat: "Mie / bihun sisa",
-        protein: "Telur orak-arik",
-        seratVitamin: "Kol & daun bayam layu"
+        karbohidrat: "Oatmeal tinggi serat larut",
+        protein: "Taburan kacang tanah sangrai",
+        seratVitamin: "Pisang matang tanpa gula tambahan"
       },
-      kcal: 440,
-      wasteSavedGrams: 240,
+      kcal: 360,
+      wasteSavedGrams: 210,
       moneySavedRp: 11000,
       steps: [
-        "Rebus mie/bihun sisa di panci rice cooker mode Cook selama 3 menit lalu tiriskan.",
-        "Tumis bawang iris dan masukkan telur orak-arik langsung di dasar panci yang sudah diolesi 1 sdm minyak.",
-        "Masukkan kol dan daun bayam layu, aduk hingga layu.",
-        "Campurkan mie bersama kecap manis dan bumbu, aduk cepat sebelum tombol pindah ke Warm."
+        "Masak oatmeal dengan air di rice cooker mode Cook selama 4-5 menit sambil diaduk.",
+        "Tambahkan santan encer atau susu cair dan sejumput garam hingga mengental.",
+        "Lumatkan sebagian pisang matang ke dalam bubur sebagai pemanis alami.",
+        "Sajikan dengan irisan sisa pisang dan kacang tanah sangrai cincang."
+      ]
+    },
+    {
+      id: "rc-12",
+      title: "Sayur Bening Bayam Jagung Rice Cooker",
+      cookbookId: "mustika-rasa",
+      cookbookTitle: "Mustika Rasa (1967)",
+      cookbookNote: "Adaptasi Sayur Bening Bayam klasik Mustika Rasa tanpa minyak dan kaya zat besi",
+      prepTime: "10 menit",
+      prepMinutes: 10,
+      method: "Rice Cooker",
+      servings: 2,
+      ingredients: ["bayam", "jagung", "tomat", "bawang", "tahu"],
+      nutritionTags: ["Tanpa Minyak", "Zat Besi & Folat", "Protein Nabati"],
+      isiPiringku: {
+        karbohidrat: "Pipilan jagung manis (+ nasi opsional)",
+        protein: "Potongan tahu putih rebus",
+        seratVitamin: "Daun bayam muda & irisan tomat"
+      },
+      kcal: 220,
+      wasteSavedGrams: 280,
+      moneySavedRp: 9500,
+      steps: [
+        "Didihkan 400 ml air di rice cooker bersama irisan bawang merah dan jagung pipil/potong.",
+        "Setelah jagung lunak (±5 menit), masukkan potongan tahu putih dan tomat.",
+        "Masukkan daun bayam paling akhir, aduk 1 menit lalu cabut mode Cook ke Warm.",
+        "Sajikan segera selagi hangat agar kandungan vitamin bayam terjaga."
+      ]
+    },
+    {
+      id: "rc-13",
+      title: "Tumis Terong Sosis & Kacang Seimbang",
+      cookbookId: "isi-piringku",
+      cookbookTitle: "Panduan Isi Piringku",
+      cookbookNote: "Adaptasi lauk-sayur satu wajan mengikuti komposisi 4 kelompok pangan Isi Piringku",
+      prepTime: "12 menit",
+      prepMinutes: 12,
+      method: "Teflon",
+      servings: 1,
+      ingredients: ["terong", "sosis", "tomat", "timun", "bawang", "cabai", "kecap", "nasi"],
+      nutritionTags: ["Isi Piringku", "Protein Praktis", "Serat Antosianin"],
+      isiPiringku: {
+        karbohidrat: "1 porsi nasi sisa hangat",
+        protein: "Irisan sosis/kornet tumis",
+        seratVitamin: "Terong ungu, tomat & lalapan timun"
+      },
+      kcal: 430,
+      wasteSavedGrams: 260,
+      moneySavedRp: 12500,
+      steps: [
+        "Belah dan potong serong terong ungu yang mulai layu, lalu panggang sebentar di teflon.",
+        "Tumis bawang, cabai, dan irisan sosis/kornet hingga kecokelatan.",
+        "Masukkan tomat, terong, dan kecap manis dengan sedikit air hingga bumbu mengental.",
+        "Sajikan bersama nasi hangat dan irisan timun segar."
+      ]
+    },
+    {
+      id: "rc-14",
+      title: "Kolak Singkong Pisang Santan Rice Cooker",
+      cookbookId: "isi-piringku",
+      cookbookTitle: "Panduan Isi Piringku",
+      cookbookNote: "Adaptasi kudapan energi pangan lokal non-beras (umbi & buah matang) ramah kantong",
+      prepTime: "18 menit",
+      prepMinutes: 18,
+      method: "Rice Cooker",
+      servings: 2,
+      ingredients: ["singkong", "pisang", "santan", "jahe-kunyit"],
+      nutritionTags: ["Pangan Lokal Non-Beras", "Energi Umbi", "Kalium Buah"],
+      isiPiringku: {
+        karbohidrat: "Potongan singkong atau ubi empuk",
+        protein: "Pelengkap kuah santan hangat",
+        seratVitamin: "Pisang kematangan & jahe memar"
+      },
+      kcal: 330,
+      wasteSavedGrams: 290,
+      moneySavedRp: 10000,
+      steps: [
+        "Kupas dan potong dadu singkong atau ubi, rebus bersama air dan jahe memar di rice cooker hingga empuk.",
+        "Masukkan irisan pisang kematangan yang memberi rasa manis alami.",
+        "Tuang santan encer dan sejumput garam, aduk perlahan selama 3 menit di mode Cook.",
+        "Sajikan hangat sebagai penyelamat pisang terlalu matang dan umbi sisa."
       ]
     }
   ],
