@@ -1,7 +1,7 @@
 import { getDeployStore } from "@netlify/blobs";
 
-const STORE_NAME = "reloitb-pickup-notifs";
-const PREFIX = "pickup/";
+const NOTIF_STORE = "reloitb-pickup-notifs";
+const BOARD_STORE = "reloitb-surplus-board";
 const MAX_ITEMS = 25;
 
 function noStoreHeaders(extra = {}) {
@@ -11,18 +11,35 @@ function noStoreHeaders(extra = {}) {
   };
 }
 
+function sanitizeId(raw) {
+  return String(raw || "")
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, "")
+    .slice(0, 64);
+}
+
 export default async (req) => {
-  const store = getDeployStore(STORE_NAME);
+  const store = getDeployStore({ name: NOTIF_STORE, consistency: "strong" });
+  const url = new URL(req.url);
 
   if (req.method === "GET") {
+    const deviceId = sanitizeId(url.searchParams.get("deviceId"));
+    if (!deviceId) {
+      return Response.json(
+        { ok: true, notifications: [] },
+        { status: 200, headers: noStoreHeaders() }
+      );
+    }
+
     try {
-      const { blobs } = await store.list({ prefix: PREFIX });
+      const prefix = `notif/${deviceId}/`;
+      const { blobs } = await store.list({ prefix });
       const keys = blobs
         .map((b) => b.key)
         .sort()
         .slice(0, MAX_ITEMS);
       const items = await Promise.all(
-        keys.map((key) => store.get(key, { type: "json" }).catch(() => null))
+        keys.map((key) => store.get(key, { type: "json", consistency: "strong" }).catch(() => null))
       );
       const notifications = items.filter((item) => item && item.code && item.title);
       return Response.json(
@@ -50,10 +67,25 @@ export default async (req) => {
 
     const code = String((body && body.code) || "").trim().slice(0, 32);
     const title = String((body && body.title) || "").trim().slice(0, 140);
+    const postId = sanitizeId(body && body.postId);
     if (!code || !title) {
       return Response.json(
         { ok: false, error: "Missing code or title" },
         { status: 400, headers: noStoreHeaders() }
+      );
+    }
+
+    let recipientId = "";
+    if (postId) {
+      const boardStore = getDeployStore({ name: BOARD_STORE, consistency: "strong" });
+      const post = await boardStore.get(`posts/${postId}`, { type: "json", consistency: "strong" }).catch(() => null);
+      recipientId = sanitizeId(post && post.createdByDeviceId);
+    }
+
+    if (!recipientId) {
+      return Response.json(
+        { ok: true, skipped: true, reason: "NO_UPLOADER" },
+        { status: 200, headers: noStoreHeaders() }
       );
     }
 
@@ -65,7 +97,7 @@ export default async (req) => {
     const event = {
       id: `notif-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
       code,
-      postId: body && body.postId ? String(body.postId).slice(0, 64) : null,
+      postId: postId || null,
       title,
       vendor: String((body && body.vendor) || "Penyedia ReloITB").trim().slice(0, 120),
       portions: Math.max(1, Math.min(200, Number((body && body.portions) || 1) || 1)),
@@ -76,7 +108,7 @@ export default async (req) => {
     const invertedTs = String(Math.max(0, 9999999999999 - Date.now())).padStart(13, "0");
     const safeCode = code.replace(/[^a-zA-Z0-9_-]/g, "");
     const rand = Math.random().toString(36).slice(2, 8);
-    const key = `${PREFIX}${invertedTs}-${safeCode}-${rand}`;
+    const key = `notif/${recipientId}/${invertedTs}-${safeCode}-${rand}`;
 
     await store.setJSON(key, event);
     return Response.json(

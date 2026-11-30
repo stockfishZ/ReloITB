@@ -4,9 +4,9 @@
   var DATA = window.RELOITB_DATA;
   if (!DATA) return;
 
-  var STORAGE_KEY = "reloitb_wi2011_v3";
-  var NOTIF_STORAGE_KEY = "reloitb_provider_notifs_v1";
-  var NOTIF_SEEN_KEY = "reloitb_provider_notifs_seen_v1";
+  var STORAGE_KEY = "reloitb_wi2011_v4";
+  var NOTIF_STORAGE_KEY = "reloitb_provider_notifs_v2";
+  var NOTIF_SEEN_KEY = "reloitb_provider_notifs_seen_v2";
   var DEVICE_KEY = "reloitb_device_id";
   var COOK_COOLDOWN_MS = 15000;
 
@@ -153,6 +153,8 @@
 
   var runtime = {
     backendBase: null,
+    netlifyCloud: false,
+    cloudImpact: null,
     sseSource: null,
     isLive: false,
     activeTab: "surplus",
@@ -476,13 +478,20 @@
     var claimPortions = 0;
     var claimGrams = 0;
     var claimMoney = 0;
-    runtime.claims.forEach(function (c) {
-      if (c.status !== "cancelled") {
-        claimPortions += Number(c.portions || 0);
-        claimGrams += Number(c.gramsSaved || 0);
-        claimMoney += Number(c.moneySavedRp || 0);
-      }
-    });
+
+    if (runtime.netlifyCloud && runtime.cloudImpact) {
+      claimPortions = Number(runtime.cloudImpact.portionsSaved || 0);
+      claimGrams = Number(runtime.cloudImpact.gramsSaved || 0);
+      claimMoney = Number(runtime.cloudImpact.moneySavedRp || 0);
+    } else {
+      runtime.claims.forEach(function (c) {
+        if (c.status !== "cancelled") {
+          claimPortions += Number(c.portions || 0);
+          claimGrams += Number(c.gramsSaved || 0);
+          claimMoney += Number(c.moneySavedRp || 0);
+        }
+      });
+    }
 
     var cookPortions = 0;
     var cookGrams = 0;
@@ -1183,15 +1192,15 @@
     if (modeEl) {
       modeEl.textContent =
         window.location.protocol === "http:" || window.location.protocol === "https:"
-          ? "Sinkron langsung lintas perangkat aktif"
-          : "Tersimpan di browser lokal perangkat ini";
+          ? "Notifikasi konfirmasi hanya dikirim eksklusif ke perangkat pengunggah penawaran"
+          : "Notifikasi tersimpan lokal untuk penawaran yang dibagikan dari perangkat ini";
     }
 
     if (!listEl) return;
     if (runtime.notifications.length === 0) {
       listEl.innerHTML =
         '<div class="empty-state">' +
-        "<p>Belum ada konfirmasi pengambilan dari penerima. Saat pembeli menggeser konfirmasi di slip klaim, notifikasi akan muncul di sini.</p>" +
+        "<p>Belum ada konfirmasi pengambilan untuk penawaran yang Anda bagikan dari perangkat ini.</p>" +
         "</div>";
       return;
     }
@@ -1235,11 +1244,62 @@
     renderProviderNotifications();
   }
 
+  function netlifyBoardRequest(method, bodyObj) {
+    var devId = getOrCreateDeviceId();
+    var url = "/.netlify/functions/surplus-board?deviceId=" + encodeURIComponent(devId);
+    var opts = {
+      method: method || "GET",
+      cache: "no-store",
+      headers: {}
+    };
+    if (bodyObj) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(Object.assign({}, bodyObj, { deviceId: devId }));
+    }
+    return fetch(url, opts).then(function (resp) {
+      return resp
+        .json()
+        .catch(function () {
+          return null;
+        })
+        .then(function (payload) {
+          if (!resp.ok || !payload || !payload.ok) {
+            var msg = (payload && payload.error) || "Permintaan cloud gagal (" + resp.status + ")";
+            throw new Error(msg);
+          }
+          return payload;
+        });
+    });
+  }
+
+  function applyNetlifyCloudState(payload) {
+    if (!payload) return;
+    if (Array.isArray(payload.posts)) {
+      runtime.posts = payload.posts;
+    }
+    if (payload.impact) {
+      runtime.cloudImpact = payload.impact;
+      runtime.impact = computeLocalImpact();
+    }
+  }
+
+  function syncNetlifyBoardFromCloud() {
+    if (!runtime.netlifyCloud) return Promise.resolve();
+    return netlifyBoardRequest("GET")
+      .then(function (payload) {
+        applyNetlifyCloudState(payload);
+        renderImpact();
+        renderSurplusList();
+      })
+      .catch(function () {});
+  }
+
   function syncProviderNotificationsFromCloud(silent) {
     if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
       return Promise.resolve();
     }
-    return fetch("/.netlify/functions/pickup-notifications", {
+    var devId = getOrCreateDeviceId();
+    return fetch("/.netlify/functions/pickup-notifications?deviceId=" + encodeURIComponent(devId), {
       method: "GET",
       cache: "no-store"
     })
@@ -1272,10 +1332,22 @@
 
   function emitProviderNotification(claim) {
     if (!claim || !claim.code) return;
+    var post = runtime.posts.find(function (p) {
+      return p.id === claim.postId;
+    });
+    var myDeviceId = getOrCreateDeviceId();
+    var isUploaderHere =
+      post && (post.isMine === true || (post.createdByDeviceId && post.createdByDeviceId === myDeviceId));
+
+    if (!isUploaderHere) {
+      return;
+    }
+
     var event = {
       id: "notif-" + claim.code + "-" + Date.now().toString(36),
       code: claim.code,
       postId: claim.postId || null,
+      recipientDeviceId: myDeviceId,
       title: claim.title || "Paket Pangan ReloITB",
       vendor: claim.vendor || "Penyedia ReloITB",
       portions: Number(claim.portions || 1),
@@ -1294,7 +1366,10 @@
       }
     }
 
-    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+    if (
+      !runtime.netlifyCloud &&
+      (window.location.protocol === "http:" || window.location.protocol === "https:")
+    ) {
       fetch("/.netlify/functions/pickup-notifications", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -2356,6 +2431,53 @@
       return;
     }
 
+    if (runtime.netlifyCloud) {
+      netlifyBoardRequest("POST", {
+        action: "claim",
+        postId: postId,
+        portions: portions,
+        userName: userName || undefined,
+        note: note || undefined
+      })
+        .then(function (data) {
+          applyNetlifyCloudState(data);
+          var rawClaim = data.claim;
+          var cloudPost = data.post || {};
+          var cleanName = rawClaim.userName || userName || "Mahasiswa / Warga";
+          var enrichedClaim = Object.assign({}, rawClaim, {
+            mapsUrl: rawClaim.mapsUrl || buildGoogleMapsUrl(cloudPost),
+            pickupChecklist: clone(runtime.config.pickupChecklist || DATA.CONFIG.pickupChecklist),
+            whatsappUrl: buildClaimWhatsappUrl({
+              whatsapp: rawClaim.whatsapp,
+              code: rawClaim.code,
+              title: rawClaim.title,
+              portions: rawClaim.portions,
+              pickupWindow: rawClaim.pickupWindow,
+              userName: cleanName,
+              note: rawClaim.note
+            })
+          });
+          runtime.claims.unshift(enrichedClaim);
+          saveLocalState();
+          renderImpact();
+          renderSurplusList();
+          renderClaims();
+          showClaimReceipt(enrichedClaim);
+          showToast("Klaim " + enrichedClaim.code + " berhasil dicatat");
+        })
+        .catch(function (err) {
+          if (errEl) {
+            errEl.textContent = err.message || "Gagal mencatat klaim";
+            errEl.classList.remove("is-hidden");
+          }
+          syncNetlifyBoardFromCloud();
+        })
+        .finally(function () {
+          if (submitBtn) submitBtn.disabled = false;
+        });
+      return;
+    }
+
     // Local mode
     var post = runtime.posts.find(function (p) {
       return p.id === postId;
@@ -2469,8 +2591,49 @@
               : "Klaim " + code + " dibatalkan dan porsi dikembalikan"
           );
         })
+        .finally(function () {
+          if (submitBtn) submitBtn.disabled = false;
+        });
+      return;
+    }
+
+    if (runtime.netlifyCloud) {
+      netlifyBoardRequest("POST", {
+        action: "update_claim_status",
+        code: code,
+        status: nextStatus
+      })
+        .then(function (data) {
+          applyNetlifyCloudState(data);
+          runtime.claims = runtime.claims.map(function (c) {
+            if (c.code !== code) return c;
+            return Object.assign({}, c, data.claim, {
+              pickupChecklist: c.pickupChecklist || clone(runtime.config.pickupChecklist || DATA.CONFIG.pickupChecklist),
+              whatsappUrl: c.whatsappUrl
+            });
+          });
+          saveLocalState();
+          renderImpact();
+          renderSurplusList();
+          renderClaims();
+          var updated = runtime.claims.find(function (c) {
+            return c.code === code;
+          });
+          if (nextStatus === "picked_up") {
+            syncProviderNotificationsFromCloud(false);
+            if (updated && !document.getElementById("claim-success-view").classList.contains("is-hidden")) {
+              showClaimReceipt(updated);
+            }
+          }
+          showToast(
+            nextStatus === "picked_up"
+              ? "Pengambilan " + code + " terkonfirmasi"
+              : "Klaim " + code + " dibatalkan dan porsi dikembalikan"
+          );
+        })
         .catch(function (err) {
           showToast(err.message || "Gagal memperbarui status klaim");
+          syncNetlifyBoardFromCloud();
         });
       return;
     }
@@ -2504,7 +2667,7 @@
     }
     showToast(
       nextStatus === "picked_up"
-        ? "Pengambilan " + code + " terkonfirmasi dan penyedia diberitahu"
+        ? "Pengambilan " + code + " terkonfirmasi"
         : "Klaim " + code + " dibatalkan dan porsi dikembalikan"
     );
   }
@@ -2704,6 +2867,47 @@
       return;
     }
 
+    if (runtime.netlifyCloud) {
+      if (submitBtn) submitBtn.disabled = true;
+      netlifyBoardRequest("POST", {
+        action: "create_post",
+        title: title,
+        vendor: vendor,
+        category: category,
+        priceType: priceType,
+        priceAmount: priceAmount,
+        portions: portions,
+        pickupWindow: pickupWindow,
+        location: location,
+        latitude: latitude != null && isFinite(latitude) ? latitude : null,
+        longitude: longitude != null && isFinite(longitude) ? longitude : null,
+        mapsUrl: mapsUrl,
+        whatsapp: whatsappRaw,
+        description: description,
+        photoUrl: photoUrl,
+        isCampusEvent: isCampusEvent
+      })
+        .then(function (data) {
+          applyNetlifyCloudState(data);
+          document.getElementById("post-form").reset();
+          document.getElementById("post-price-amount-wrap").classList.add("is-hidden");
+          resetPostModalExtras();
+          renderSurplusList();
+          closeAllModals();
+          showToast('Penawaran "' + data.post.title + '" berhasil diterbitkan');
+        })
+        .catch(function (err) {
+          if (errEl) {
+            errEl.textContent = err.message || "Gagal menerbitkan penawaran";
+            errEl.classList.remove("is-hidden");
+          }
+        })
+        .finally(function () {
+          if (submitBtn) submitBtn.disabled = false;
+        });
+      return;
+    }
+
     // Local mode
     var normalizedWa = normalizeIndonesianPhone(whatsappRaw);
     if (!normalizedWa) {
@@ -2745,6 +2949,8 @@
       description: description,
       photoUrl: photoUrl,
       isCampusEvent: isCampusEvent,
+      createdByDeviceId: getOrCreateDeviceId(),
+      isMine: true,
       createdAt: new Date().toISOString(),
       status: "active",
       isSeed: false
@@ -3203,6 +3409,9 @@
         runtime.notifChannel = new BroadcastChannel("reloitb_provider_notifs");
         runtime.notifChannel.onmessage = function (ev) {
           if (!ev || !ev.data) return;
+          if (ev.data.recipientDeviceId && ev.data.recipientDeviceId !== getOrCreateDeviceId()) {
+            return;
+          }
           var added = mergeNotifications([ev.data]);
           if (added.length > 0) {
             renderProviderNotifications();
@@ -3224,20 +3433,37 @@
     if (window.location.protocol === "http:" || window.location.protocol === "https:") {
       syncProviderNotificationsFromCloud(true);
       runtime.notifPollTimer = setInterval(function () {
-        if (!document.hidden) syncProviderNotificationsFromCloud(false);
+        if (!document.hidden) {
+          syncProviderNotificationsFromCloud(false);
+          if (runtime.netlifyCloud) syncNetlifyBoardFromCloud();
+        }
       }, 4000);
       document.addEventListener("visibilitychange", function () {
-        if (!document.hidden) syncProviderNotificationsFromCloud(false);
+        if (!document.hidden) {
+          syncProviderNotificationsFromCloud(false);
+          if (runtime.netlifyCloud) syncNetlifyBoardFromCloud();
+        }
       });
     }
 
     bindEvents();
     renderAll();
 
-    // Upgrade to live backend automatically if running
+    // Upgrade to live Express backend automatically if running, otherwise Netlify Blobs cloud
     detectBackend().then(function (base) {
       if (!base) {
         updateSyncUi(false);
+        if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+          netlifyBoardRequest("GET")
+            .then(function (payload) {
+              runtime.netlifyCloud = true;
+              applyNetlifyCloudState(payload);
+              updateSyncUi(true);
+              renderImpact();
+              renderSurplusList();
+            })
+            .catch(function () {});
+        }
         return;
       }
       runtime.backendBase = base;
