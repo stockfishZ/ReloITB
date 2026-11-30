@@ -12,3 +12,5 @@ backend/data/
 Thumbs.db
 .netlify/
 dist-static/
+
+deploy-*.zip
