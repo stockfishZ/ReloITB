@@ -62,11 +62,28 @@ function generateCode(prefix = "RLO-") {
   return prefix + body;
 }
 
+async function writeJsonSafe(store, key, value, options) {
+  try {
+    const res = await store.setJSON(key, value, options);
+    if (res && typeof res.modified === "boolean") {
+      return res.modified;
+    }
+    return true;
+  } catch (err) {
+    const status = err && (err.status || err.statusCode);
+    const msg = String((err && err.message) || "");
+    if (status === 412 || status === 409 || /precondition|match|exist/i.test(msg)) {
+      return false;
+    }
+    throw err;
+  }
+}
+
 async function ensureSeeded(store) {
   const marker = await store.get("meta/seeded", { type: "text", consistency: "strong" });
   if (marker === null) {
-    await store.setJSON(`${POST_PREFIX}sp-2`, SEED_POST, { onlyIfNew: true });
-    await store.set("meta/seeded", "1", { onlyIfNew: true });
+    await writeJsonSafe(store, `${POST_PREFIX}sp-2`, SEED_POST, { onlyIfNew: true });
+    await store.set("meta/seeded", "1", { onlyIfNew: true }).catch(() => {});
   }
 }
 
@@ -181,20 +198,21 @@ export default async (req) => {
   }
 
   if (req.method === "POST") {
-    let body = null;
     try {
-      body = await req.json();
-    } catch {
-      return Response.json(
-        { ok: false, error: "Payload JSON tidak valid" },
-        { status: 400, headers: noStoreHeaders() }
-      );
-    }
+      let body = null;
+      try {
+        body = await req.json();
+      } catch {
+        return Response.json(
+          { ok: false, error: "Payload JSON tidak valid" },
+          { status: 400, headers: noStoreHeaders() }
+        );
+      }
 
-    const action = body && body.action;
-    const deviceId = String((body && body.deviceId) || "").trim().slice(0, 64);
+      const action = body && body.action;
+      const deviceId = String((body && body.deviceId) || "").trim().slice(0, 64);
 
-    if (action === "create_post") {
+      if (action === "create_post") {
       const title = String(body.title || "").trim().slice(0, 120);
       const vendor = String(body.vendor || "").trim().slice(0, 100);
       const category = ["Makanan Matang", "Snack", "Bahan Segar"].includes(body.category)
@@ -303,8 +321,8 @@ export default async (req) => {
           ...post,
           portionsLeft: Number(post.portionsLeft) - portions
         };
-        const res = await store.setJSON(postKey, candidate, { onlyIfMatch: entry.etag });
-        if (res.modified) {
+        const saved = await writeJsonSafe(store, postKey, candidate, { onlyIfMatch: entry.etag });
+        if (saved) {
           updatedPost = candidate;
           break;
         }
@@ -348,8 +366,8 @@ export default async (req) => {
         createdAt: new Date().toISOString()
       };
 
-      const { modified } = await store.setJSON(`${CLAIM_PREFIX}${code}`, claim, { onlyIfNew: true });
-      if (!modified) {
+      const savedClaim = await writeJsonSafe(store, `${CLAIM_PREFIX}${code}`, claim, { onlyIfNew: true });
+      if (!savedClaim) {
         code = `RLO-${Date.now().toString(36).toUpperCase().slice(-4)}`;
         claim.code = code;
         await store.setJSON(`${CLAIM_PREFIX}${code}`, claim);
@@ -402,8 +420,8 @@ export default async (req) => {
             Number(entry.data.portionsLeft) + Number(claim.portions)
           );
           const candidate = { ...entry.data, portionsLeft: nextLeft };
-          const res = await store.setJSON(postKey, candidate, { onlyIfMatch: entry.etag });
-          if (res.modified) {
+          const savedCancel = await writeJsonSafe(store, postKey, candidate, { onlyIfMatch: entry.etag });
+          if (savedCancel) {
             updatedPost = candidate;
             break;
           }
@@ -424,7 +442,13 @@ export default async (req) => {
       );
     }
 
-    return Response.json({ ok: false, error: "Aksi tidak dikenal" }, { status: 400, headers: noStoreHeaders() });
+      return Response.json({ ok: false, error: "Aksi tidak dikenal" }, { status: 400, headers: noStoreHeaders() });
+    } catch (err) {
+      return Response.json(
+        { ok: false, error: err && err.message ? err.message : "Kesalahan internal server" },
+        { status: 500, headers: noStoreHeaders() }
+      );
+    }
   }
 
   return Response.json(
