@@ -1005,6 +1005,146 @@ a {
   gap: 8px;
 }
 
+/* Provider Notification Bell & List */
+.notif-bell-btn {
+  position: relative;
+}
+
+.notif-badge {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: var(--palette-yuzu);
+  color: var(--text-primary);
+  border: 1.5px solid var(--accent-primary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  text-align: center;
+}
+
+.notif-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-paper);
+}
+
+.notif-item.is-unread {
+  border-color: var(--accent-primary);
+  background-color: rgba(242, 240, 152, 0.32);
+}
+
+.notif-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.notif-item-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.notif-item-meta {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+/* Swipe to Confirm Pickup (Too Good To Go style) */
+.swipe-confirm-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 48px;
+  border-radius: 999px;
+  background-color: var(--palette-ivory);
+  border: 1.5px solid var(--accent-primary);
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.swipe-confirm-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  background-color: rgba(154, 176, 130, 0.35);
+  pointer-events: none;
+  transition: width 0.12s ease;
+}
+
+.swipe-confirm-track.is-dragging .swipe-confirm-fill,
+.swipe-confirm-track.is-dragging .swipe-confirm-thumb {
+  transition: none;
+}
+
+.swipe-confirm-label {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 0 18px 0 54px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swipe-confirm-thumb {
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  z-index: 2;
+  transform: translate3d(0, -50%, 0);
+  width: 42px;
+  height: 40px;
+  border-radius: 999px;
+  background-color: var(--accent-primary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  box-shadow: 0 2px 6px rgba(37, 45, 29, 0.24);
+  transition: transform 0.18s ease;
+}
+
+.swipe-confirm-thumb:active {
+  cursor: grabbing;
+}
+
+.swipe-confirm-done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background-color: var(--accent-primary);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 /* Moment 2: Claim Slip Ticket */
 .claims-section {
   display: flex;

@@ -4,7 +4,9 @@
   var DATA = window.RELOITB_DATA;
   if (!DATA) return;
 
-  var STORAGE_KEY = "reloitb_wi2011_v2";
+  var STORAGE_KEY = "reloitb_wi2011_v3";
+  var NOTIF_STORAGE_KEY = "reloitb_provider_notifs_v1";
+  var NOTIF_SEEN_KEY = "reloitb_provider_notifs_seen_v1";
   var DEVICE_KEY = "reloitb_device_id";
   var COOK_COOLDOWN_MS = 15000;
 
@@ -36,7 +38,11 @@
     x:
       '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
     external:
-      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>'
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>',
+    bell:
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+    chevronsRight:
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>'
   };
 
   var HERO_DOODLES = {
@@ -178,7 +184,11 @@
     islamicValues: clone(DATA.ISLAMIC_VALUES),
     polls: [],
     impact: null,
-    pollVotesLocal: {}
+    pollVotesLocal: {},
+    notifications: [],
+    seenNotificationIds: {},
+    notifChannel: null,
+    notifPollTimer: null
   };
 
   function clone(obj) {
@@ -995,11 +1005,6 @@
         var actionsHtml =
           claim.status === "active"
             ? '<div class="card-actions">' +
-              '<button type="button" class="btn btn-secondary btn-claim-status" data-code="' +
-              escapeHtml(claim.code) +
-              '" data-next="picked_up">' +
-              ICONS.check +
-              "<span>Diambil</span></button>" +
               '<button type="button" class="btn btn-ghost btn-claim-status" data-code="' +
               escapeHtml(claim.code) +
               '" data-next="cancelled">' +
@@ -1007,6 +1012,8 @@
               "<span>Batal</span></button>" +
               "</div>"
             : "";
+
+        var swipeHtml = renderSwipeConfirmHtml(claim);
 
         var claimPost = runtime.posts.find(function (p) {
           return p.id === claim.postId;
@@ -1064,6 +1071,7 @@
             })
             .join("") +
           "</ul>" +
+          swipeHtml +
           '<div class="toolbar-row toolbar-between">' +
           '<div class="card-actions">' +
           '<a href="' +
@@ -1085,6 +1093,333 @@
         );
       })
       .join("");
+
+    initSwipeConfirmHandlers(listEl);
+  }
+
+  function loadLocalNotifications() {
+    try {
+      var raw = localStorage.getItem(NOTIF_STORAGE_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_e) {
+      return [];
+    }
+  }
+
+  function saveLocalNotifications() {
+    try {
+      localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(runtime.notifications.slice(0, 40)));
+    } catch (_e) {
+      // Ignore
+    }
+  }
+
+  function loadSeenNotificationIds() {
+    try {
+      var raw = localStorage.getItem(NOTIF_SEEN_KEY);
+      var parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (_e) {
+      return {};
+    }
+  }
+
+  function saveSeenNotificationIds() {
+    try {
+      localStorage.setItem(NOTIF_SEEN_KEY, JSON.stringify(runtime.seenNotificationIds));
+    } catch (_e) {
+      // Ignore
+    }
+  }
+
+  function mergeNotifications(incoming) {
+    if (!Array.isArray(incoming) || incoming.length === 0) return [];
+    var existingMap = {};
+    runtime.notifications.forEach(function (n) {
+      existingMap[n.id || n.code] = true;
+    });
+    var added = [];
+    incoming.forEach(function (item) {
+      if (!item || !item.code) return;
+      var k = item.id || item.code;
+      if (!existingMap[k]) {
+        existingMap[k] = true;
+        runtime.notifications.push(item);
+        added.push(item);
+      }
+    });
+    if (added.length > 0) {
+      runtime.notifications.sort(function (a, b) {
+        return new Date(b.pickedUpAt || 0).getTime() - new Date(a.pickedUpAt || 0).getTime();
+      });
+      runtime.notifications = runtime.notifications.slice(0, 40);
+      saveLocalNotifications();
+    }
+    return added;
+  }
+
+  function renderProviderNotifications() {
+    var badge = document.getElementById("provider-notif-badge");
+    var listEl = document.getElementById("provider-notif-list");
+    var modeEl = document.getElementById("notif-mode-label");
+
+    var unreadCount = 0;
+    runtime.notifications.forEach(function (n) {
+      if (!runtime.seenNotificationIds[n.id || n.code]) {
+        unreadCount += 1;
+      }
+    });
+
+    if (badge) {
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount > 9 ? "9+" : String(unreadCount);
+        badge.classList.remove("is-hidden");
+      } else {
+        badge.classList.add("is-hidden");
+      }
+    }
+
+    if (modeEl) {
+      modeEl.textContent =
+        window.location.protocol === "http:" || window.location.protocol === "https:"
+          ? "Sinkron langsung lintas perangkat aktif"
+          : "Tersimpan di browser lokal perangkat ini";
+    }
+
+    if (!listEl) return;
+    if (runtime.notifications.length === 0) {
+      listEl.innerHTML =
+        '<div class="empty-state">' +
+        "<p>Belum ada konfirmasi pengambilan dari penerima. Saat pembeli menggeser konfirmasi di slip klaim, notifikasi akan muncul di sini.</p>" +
+        "</div>";
+      return;
+    }
+
+    listEl.innerHTML = runtime.notifications
+      .map(function (n) {
+        var unread = !runtime.seenNotificationIds[n.id || n.code];
+        return (
+          '<article class="notif-item ' +
+          (unread ? "is-unread" : "") +
+          '">' +
+          '<div class="notif-item-head">' +
+          '<span class="claim-code-pill">' +
+          escapeHtml(n.code) +
+          "</span>" +
+          '<span class="mono-count">' +
+          escapeHtml(formatUploadedAgo(n.pickedUpAt)) +
+          "</span>" +
+          "</div>" +
+          '<div class="notif-item-title">' +
+          escapeHtml(n.userName || "Mahasiswa / Warga") +
+          " mengonfirmasi pengambilan " +
+          Number(n.portions || 1) +
+          " porsi</div>" +
+          '<div class="notif-item-meta">' +
+          escapeHtml(n.title) +
+          " • " +
+          escapeHtml(n.vendor || "Penyedia ReloITB") +
+          "</div>" +
+          "</article>"
+        );
+      })
+      .join("");
+  }
+
+  function markAllNotificationsRead() {
+    runtime.notifications.forEach(function (n) {
+      runtime.seenNotificationIds[n.id || n.code] = true;
+    });
+    saveSeenNotificationIds();
+    renderProviderNotifications();
+  }
+
+  function syncProviderNotificationsFromCloud(silent) {
+    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
+      return Promise.resolve();
+    }
+    return fetch("/.netlify/functions/pickup-notifications", {
+      method: "GET",
+      cache: "no-store"
+    })
+      .then(function (resp) {
+        if (!resp.ok) return null;
+        return resp.json().catch(function () {
+          return null;
+        });
+      })
+      .then(function (payload) {
+        if (!payload || !payload.ok || !Array.isArray(payload.notifications)) return;
+        var added = mergeNotifications(payload.notifications);
+        if (added.length > 0) {
+          renderProviderNotifications();
+          if (!silent) {
+            var newest = added[0];
+            if (!runtime.seenNotificationIds[newest.id || newest.code]) {
+              showToast(
+                "Notifikasi Penyedia: " +
+                  (newest.userName || "Pembeli") +
+                  " konfirmasi ambil " +
+                  newest.code
+              );
+            }
+          }
+        }
+      })
+      .catch(function () {});
+  }
+
+  function emitProviderNotification(claim) {
+    if (!claim || !claim.code) return;
+    var event = {
+      id: "notif-" + claim.code + "-" + Date.now().toString(36),
+      code: claim.code,
+      postId: claim.postId || null,
+      title: claim.title || "Paket Pangan ReloITB",
+      vendor: claim.vendor || "Penyedia ReloITB",
+      portions: Number(claim.portions || 1),
+      userName: claim.userName || "Mahasiswa / Warga",
+      pickedUpAt: new Date().toISOString()
+    };
+
+    mergeNotifications([event]);
+    renderProviderNotifications();
+
+    if (runtime.notifChannel) {
+      try {
+        runtime.notifChannel.postMessage(event);
+      } catch (_e) {
+        // Ignore
+      }
+    }
+
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      fetch("/.netlify/functions/pickup-notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(event)
+      }).catch(function () {});
+    }
+  }
+
+  function renderSwipeConfirmHtml(claim) {
+    if (!claim) return "";
+    if (claim.status === "picked_up") {
+      return (
+        '<div class="swipe-confirm-done">' +
+        ICONS.check +
+        "<span>Pengambilan Terkonfirmasi (" +
+        escapeHtml(claim.code) +
+        ")</span>" +
+        "</div>"
+      );
+    }
+    if (claim.status === "cancelled") {
+      return "";
+    }
+    return (
+      '<div class="swipe-confirm-track" role="button" tabindex="0" data-swipe-code="' +
+      escapeHtml(claim.code) +
+      '" aria-label="Geser ke kanan untuk mengonfirmasi pengambilan kode ' +
+      escapeHtml(claim.code) +
+      '">' +
+      '<div class="swipe-confirm-fill"></div>' +
+      '<span class="swipe-confirm-label">Geser untuk Konfirmasi Pengambilan</span>' +
+      '<div class="swipe-confirm-thumb">' +
+      ICONS.chevronsRight +
+      "</div>" +
+      "</div>"
+    );
+  }
+
+  function initSwipeConfirmHandlers(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll(".swipe-confirm-track").forEach(function (track) {
+      if (track.getAttribute("data-bound") === "1") return;
+      track.setAttribute("data-bound", "1");
+
+      var thumb = track.querySelector(".swipe-confirm-thumb");
+      var fill = track.querySelector(".swipe-confirm-fill");
+      var code = track.getAttribute("data-swipe-code");
+      if (!thumb || !fill || !code) return;
+
+      var activePointerId = null;
+      var startX = 0;
+      var maxTravel = 1;
+      var currentDx = 0;
+      var triggered = false;
+
+      function completeSwipe() {
+        if (triggered) return;
+        triggered = true;
+        thumb.style.transform = "translate3d(" + maxTravel + "px, -50%, 0)";
+        fill.style.width = "100%";
+        if (navigator.vibrate) {
+          try {
+            navigator.vibrate(35);
+          } catch (_e) {
+            // Ignore
+          }
+        }
+        handleUpdateClaimStatus(code, "picked_up");
+      }
+
+      function resetSwipe() {
+        track.classList.remove("is-dragging");
+        thumb.style.transform = "translate3d(0, -50%, 0)";
+        fill.style.width = "0";
+        activePointerId = null;
+      }
+
+      track.addEventListener("pointerdown", function (e) {
+        if (triggered || e.button > 0) return;
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        maxTravel = Math.max(40, track.clientWidth - thumb.offsetWidth - 6);
+        currentDx = 0;
+        track.classList.add("is-dragging");
+        if (track.setPointerCapture) {
+          try {
+            track.setPointerCapture(e.pointerId);
+          } catch (_e) {
+            // Ignore
+          }
+        }
+      });
+
+      track.addEventListener("pointermove", function (e) {
+        if (activePointerId !== e.pointerId || triggered) return;
+        currentDx = Math.max(0, Math.min(maxTravel, e.clientX - startX));
+        thumb.style.transform = "translate3d(" + currentDx + "px, -50%, 0)";
+        fill.style.width = Math.round(((currentDx + thumb.offsetWidth) / track.clientWidth) * 100) + "%";
+        if (currentDx >= maxTravel * 0.82) {
+          completeSwipe();
+        }
+      });
+
+      track.addEventListener("pointerup", function (e) {
+        if (activePointerId !== e.pointerId || triggered) return;
+        if (currentDx >= maxTravel * 0.8) {
+          completeSwipe();
+        } else {
+          resetSwipe();
+        }
+      });
+
+      track.addEventListener("pointercancel", function (e) {
+        if (activePointerId !== e.pointerId || triggered) return;
+        resetSwipe();
+      });
+
+      track.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          maxTravel = Math.max(40, track.clientWidth - thumb.offsetWidth - 6);
+          completeSwipe();
+        }
+      });
+    });
   }
 
   var QUICK_INGREDIENT_IDS = ["nasi", "telur", "tempe", "tahu", "bayam", "wortel", "roti", "pisang"];
@@ -1634,6 +1969,7 @@
     renderIslamicValues();
     renderPolls();
     renderSurveyLinks();
+    renderProviderNotifications();
   }
 
   // --- Navigation & Chips ---
@@ -1664,7 +2000,7 @@
   }
 
   function closeAllModals() {
-    ["claim-modal", "post-modal", "recipe-modal", "qr-modal"].forEach(
+    ["claim-modal", "post-modal", "recipe-modal", "qr-modal", "notif-modal"].forEach(
       function (id) {
         var el = document.getElementById(id);
         if (el) el.classList.add("is-hidden");
@@ -1785,6 +2121,7 @@
         escapeHtml(claim.pickupWindow) +
         "</p>" +
         renderMapPinCardHtml(receiptMapsTarget, false) +
+        renderSwipeConfirmHtml(claim) +
         '<hr class="claim-divider" />' +
         '<ul class="checklist-mini">' +
         checklist
@@ -1793,6 +2130,7 @@
           })
           .join("") +
         "</ul>";
+      initSwipeConfirmHandlers(receiptBox);
     }
 
     var prompt = surveyPrompt || runtime.config.surveyPrompt || DATA.CONFIG.surveyPrompt;
@@ -2119,9 +2457,15 @@
           renderImpact();
           renderSurplusList();
           renderClaims();
+          if (nextStatus === "picked_up") {
+            emitProviderNotification(result.claim);
+            if (!document.getElementById("claim-success-view").classList.contains("is-hidden")) {
+              showClaimReceipt(result.claim);
+            }
+          }
           showToast(
             nextStatus === "picked_up"
-              ? "Klaim " + code + " ditandai sudah diambil"
+              ? "Pengambilan " + code + " terkonfirmasi dan penyedia diberitahu"
               : "Klaim " + code + " dibatalkan dan porsi dikembalikan"
           );
         })
@@ -2147,15 +2491,20 @@
           Number(post.portionsLeft) + Number(claim.portions)
         );
       }
+    } else if (nextStatus === "picked_up") {
+      emitProviderNotification(claim);
     }
 
     saveLocalState();
     renderImpact();
     renderSurplusList();
     renderClaims();
+    if (nextStatus === "picked_up" && !document.getElementById("claim-success-view").classList.contains("is-hidden")) {
+      showClaimReceipt(claim);
+    }
     showToast(
       nextStatus === "picked_up"
-        ? "Klaim " + code + " ditandai sudah diambil"
+        ? "Pengambilan " + code + " terkonfirmasi dan penyedia diberitahu"
         : "Klaim " + code + " dibatalkan dan porsi dikembalikan"
     );
   }
@@ -2799,13 +3148,26 @@
 
     document.getElementById("qr-custom-url").addEventListener("input", renderQrModalContent);
 
+    document.getElementById("btn-provider-notif").addEventListener("click", function () {
+      openModal("notif-modal");
+      renderProviderNotifications();
+      syncProviderNotificationsFromCloud(true);
+      markAllNotificationsRead();
+    });
+
+    document.getElementById("btn-mark-notifs-read").addEventListener("click", function () {
+      markAllNotificationsRead();
+      showToast("Semua notifikasi ditandai sudah dibaca");
+    });
+
     // Close modal handlers
     [
       "claim-modal-close",
       "btn-claim-done",
       "post-modal-close",
       "recipe-modal-close",
-      "qr-modal-close"
+      "qr-modal-close",
+      "notif-modal-close"
     ].forEach(function (id) {
       var btn = document.getElementById(id);
       if (btn) btn.addEventListener("click", closeAllModals);
@@ -2833,6 +3195,41 @@
     runtime.config.googleFormUrl = local.googleFormUrl;
     runtime.polls = computeLocalPolls();
     runtime.impact = computeLocalImpact();
+    runtime.notifications = loadLocalNotifications();
+    runtime.seenNotificationIds = loadSeenNotificationIds();
+
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        runtime.notifChannel = new BroadcastChannel("reloitb_provider_notifs");
+        runtime.notifChannel.onmessage = function (ev) {
+          if (!ev || !ev.data) return;
+          var added = mergeNotifications([ev.data]);
+          if (added.length > 0) {
+            renderProviderNotifications();
+            showToast("Notifikasi Penyedia: " + (ev.data.userName || "Pembeli") + " konfirmasi ambil " + ev.data.code);
+          }
+        };
+      } catch (_e) {
+        // Ignore
+      }
+    }
+
+    window.addEventListener("storage", function (e) {
+      if (e.key === NOTIF_STORAGE_KEY) {
+        var added = mergeNotifications(loadLocalNotifications());
+        if (added.length > 0) renderProviderNotifications();
+      }
+    });
+
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      syncProviderNotificationsFromCloud(true);
+      runtime.notifPollTimer = setInterval(function () {
+        if (!document.hidden) syncProviderNotificationsFromCloud(false);
+      }, 4000);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) syncProviderNotificationsFromCloud(false);
+      });
+    }
 
     bindEvents();
     renderAll();

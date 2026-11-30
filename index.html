@@ -38,6 +38,19 @@
           <div class="topbar-actions">
             <button
               type="button"
+              class="btn btn-ghost btn-icon notif-bell-btn"
+              id="btn-provider-notif"
+              title="Notifikasi Penyedia"
+              aria-label="Buka Notifikasi Penyedia"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </svg>
+              <span class="notif-badge is-hidden" id="provider-notif-badge">0</span>
+            </button>
+            <button
+              type="button"
               class="btn btn-ghost btn-icon"
               id="btn-open-qr"
               title="QR Uji Lapangan"
@@ -641,6 +654,29 @@
           <label for="qr-custom-url" class="field-label">Tautan tujuan QR (opsional)</label>
           <input type="url" id="qr-custom-url" class="input" placeholder="https://reloitb.itb.example.com" />
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: NOTIFIKASI PENYEDIA -->
+  <div id="notif-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="notif-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="notif-modal-title" class="modal-title">Notifikasi Penyedia</h2>
+        <button type="button" class="btn btn-ghost btn-icon" id="notif-modal-close" aria-label="Tutup modal notifikasi">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="list-meta">
+          <span class="section-desc" id="notif-mode-label">Konfirmasi pengambilan dari penerima tampil langsung di sini</span>
+          <button type="button" id="btn-mark-notifs-read" class="btn btn-ghost btn-sm">Tandai Dibaca</button>
+        </div>
+        <div id="provider-notif-list" class="section-stack gap-12"></div>
       </div>
     </div>
   </div>

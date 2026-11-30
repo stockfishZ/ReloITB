@@ -67,27 +67,28 @@ describe("ReloITB Backend API", () => {
     it("lists seeded surplus posts and supports search, category, priceType, and availability filters", async () => {
       const allRes = await request(app).get("/api/v1/surplus");
       expect(allRes.status).toBe(200);
-      expect(allRes.body.data).toHaveLength(6);
+      expect(allRes.body.data).toHaveLength(1);
       expect(allRes.body.data[0].shareWhatsappUrl).toContain("https://wa.me/?text=");
 
       const catRes = await request(app)
         .get("/api/v1/surplus")
-        .query({ category: "Snack" });
+        .query({ category: "Makanan Matang" });
       expect(catRes.status).toBe(200);
-      expect(catRes.body.data).toHaveLength(2);
+      expect(catRes.body.data).toHaveLength(1);
 
       const sp2 = allRes.body.data.find((p: any) => p.id === "sp-2");
       expect(sp2).toBeDefined();
+      expect(sp2.title).toContain("[CONTOH]");
       expect(sp2.isCampusEvent).toBe(true);
       expect(sp2.photoUrl).toBe("assets/sample-ricebox.jpg");
       expect(sp2.mapsUrl).toContain("google.com/maps");
 
       const searchRes = await request(app)
         .get("/api/v1/surplus")
-        .query({ q: "Salman" });
+        .query({ q: "STEI" });
       expect(searchRes.status).toBe(200);
       expect(searchRes.body.data).toHaveLength(1);
-      expect(searchRes.body.data[0].id).toBe("sp-3");
+      expect(searchRes.body.data[0].id).toBe("sp-2");
 
       const freeRes = await request(app)
         .get("/api/v1/surplus")
@@ -179,8 +180,26 @@ describe("ReloITB Backend API", () => {
 
   describe("3. Claim Flow & Active Claims", () => {
     it("claims portions atomically, generates RLO-XXXX, updates impact, and prevents overselling", async () => {
+      const postRes = await request(app)
+        .post("/api/v1/surplus")
+        .set("X-Device-Id", "device-poster-flow")
+        .send({
+          title: "Nasi Ayam Geprek Tamansari",
+          vendor: "Warung Tamansari",
+          category: "Makanan Matang",
+          priceType: "tebus",
+          priceAmount: 12000,
+          portions: 4,
+          pickupWindow: "20.00 - 21.15 WIB",
+          location: "Jl. Tamansari No. 42",
+          whatsapp: "081234567005",
+          description: "Porsi nasi ayam geprek sisa malam."
+        });
+      expect(postRes.status).toBe(201);
+      const targetId = postRes.body.data.id as string;
+
       const claimRes = await request(app)
-        .post("/api/v1/surplus/sp-5/claims")
+        .post(`/api/v1/surplus/${targetId}/claims`)
         .set("X-Device-Id", "device-claimer-1")
         .send({
           portions: 2,
@@ -201,11 +220,11 @@ describe("ReloITB Backend API", () => {
       );
       expect(claimRes.body.data.post.portionsLeft).toBe(2);
       expect(claimRes.body.data.impact.portionsSaved).toBe(2);
-      expect(claimRes.body.data.impact.gramsSaved).toBe(2 * 360);
+      expect(claimRes.body.data.impact.gramsSaved).toBe(2 * 350);
 
       // Oversell check (only 2 left, requesting 2 succeeds, then requesting 1 fails)
       const secondClaim = await request(app)
-        .post("/api/v1/surplus/sp-5/claims")
+        .post(`/api/v1/surplus/${targetId}/claims`)
         .set("X-Device-Id", "device-claimer-2")
         .send({
           portions: 2,
@@ -216,7 +235,7 @@ describe("ReloITB Backend API", () => {
       expect(secondClaim.body.data.post.isAvailable).toBe(false);
 
       const thirdClaim = await request(app)
-        .post("/api/v1/surplus/sp-5/claims")
+        .post(`/api/v1/surplus/${targetId}/claims`)
         .set("X-Device-Id", "device-claimer-3")
         .send({
           portions: 1,
@@ -225,11 +244,11 @@ describe("ReloITB Backend API", () => {
       expect(thirdClaim.status).toBe(409);
       expect(thirdClaim.body.error.code).toBe("INSUFFICIENT_PORTIONS");
 
-      // availableOnly=true hides sp-5 now
+      // availableOnly=true hides targetId now
       const availRes = await request(app)
         .get("/api/v1/surplus")
         .query({ availableOnly: "true" });
-      expect(availRes.body.data.some((p: any) => p.id === "sp-5")).toBe(false);
+      expect(availRes.body.data.some((p: any) => p.id === targetId)).toBe(false);
 
       // Device-scoped GET /claims returns claim with full location & WhatsApp URL
       const myClaims = await request(app)
@@ -243,7 +262,7 @@ describe("ReloITB Backend API", () => {
 
     it("allows owner to cancel claim and restores portions & impact, while blocking other devices", async () => {
       const created = await request(app)
-        .post("/api/v1/surplus/sp-1/claims")
+        .post("/api/v1/surplus/sp-2/claims")
         .set("X-Device-Id", "device-owner-a")
         .send({ portions: 2, confirmPickupWindow: true });
       const code = created.body.data.claim.code as string;
@@ -260,7 +279,7 @@ describe("ReloITB Backend API", () => {
         .send({ status: "cancelled" });
       expect(okCancel.status).toBe(200);
       expect(okCancel.body.data.claim.status).toBe("cancelled");
-      expect(okCancel.body.data.post.portionsLeft).toBe(7);
+      expect(okCancel.body.data.post.portionsLeft).toBe(12);
       expect(okCancel.body.data.impact.portionsSaved).toBe(0);
     });
   });
@@ -443,7 +462,7 @@ describe("ReloITB Backend API", () => {
 
       // Hide and delete surplus post
       const hideRes = await request(app)
-        .patch("/api/v1/admin/surplus/sp-6")
+        .patch("/api/v1/admin/surplus/sp-2")
         .set("X-Presenter-Pin", "2011")
         .send({ status: "hidden" });
       expect(hideRes.status).toBe(200);
@@ -456,7 +475,7 @@ describe("ReloITB Backend API", () => {
         .send({});
       expect(resetRes.status).toBe(200);
       expect(resetRes.body.data.impact.portionsSaved).toBe(0);
-      expect(resetRes.body.data.postsCount).toBe(6);
+      expect(resetRes.body.data.postsCount).toBe(1);
 
       const cfgAfter = await request(app).get("/api/v1/config");
       expect(cfgAfter.body.data.googleFormUrl).toBe("https://forms.gle/updated-real-form");
@@ -482,7 +501,7 @@ describe("ReloITB Backend API", () => {
               if (combined.includes("event: connected") && !combined.includes("triggered")) {
                 receivedChunks.push("<!-- triggered -->");
                 void request(app)
-                  .post("/api/v1/surplus/sp-1/claims")
+                  .post("/api/v1/surplus/sp-2/claims")
                   .set("X-Device-Id", "device-sse-tester")
                   .send({ portions: 1, confirmPickupWindow: true })
                   .catch(reject);
