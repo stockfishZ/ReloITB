@@ -549,14 +549,33 @@
             </div>
           </div>
 
-          <div class="form-row-2">
-            <div class="field">
-              <label for="post-portions" class="field-label">Jumlah Porsi</label>
-              <input type="number" id="post-portions" class="input" min="1" max="200" value="5" required />
+          <div class="field">
+            <label for="post-portions" class="field-label">Jumlah Porsi</label>
+            <input type="number" id="post-portions" class="input" min="1" max="200" value="5" required />
+          </div>
+
+          <div class="pickup-time-grid">
+            <div class="field time-group-card">
+              <label for="post-start-h1" class="field-label">Waktu Mulai Pengambilan</label>
+              <div class="time-boxes-row" role="group" aria-label="Waktu mulai pengambilan">
+                <input type="text" id="post-start-h1" class="time-digit-box" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="off" placeholder="1" aria-label="Jam mulai puluhan" required />
+                <input type="text" id="post-start-h2" class="time-digit-box" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="off" placeholder="7" aria-label="Jam mulai satuan" required />
+                <span class="time-colon" aria-hidden="true">:</span>
+                <input type="text" id="post-start-m1" class="time-digit-box" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="off" placeholder="0" aria-label="Menit mulai puluhan" required />
+                <input type="text" id="post-start-m2" class="time-digit-box" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="off" placeholder="0" aria-label="Menit mulai satuan" required />
+                <span class="time-tz-badge">WIB</span>
+              </div>
             </div>
-            <div class="field">
-              <label for="post-pickup-window" class="field-label">Jam Pengambilan</label>
-              <input type="text" id="post-pickup-window" class="input" placeholder="Mis. 17.00 - 18.30 WIB" required minlength="3" maxlength="80" />
+            <div class="field time-group-card">
+              <label for="post-end-h1" class="field-label">Waktu Selesai Pengambilan</label>
+              <div class="time-boxes-row" role="group" aria-label="Waktu selesai pengambilan">
+                <input type="text" id="post-end-h1" class="time-digit-box" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="off" placeholder="1" aria-label="Jam selesai puluhan" required />
+                <input type="text" id="post-end-h2" class="time-digit-box" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="off" placeholder="8" aria-label="Jam selesai satuan" required />
+                <span class="time-colon" aria-hidden="true">:</span>
+                <input type="text" id="post-end-m1" class="time-digit-box" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="off" placeholder="3" aria-label="Menit selesai puluhan" required />
+                <input type="text" id="post-end-m2" class="time-digit-box" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="off" placeholder="0" aria-label="Menit selesai satuan" required />
+                <span class="time-tz-badge">WIB</span>
+              </div>
             </div>
           </div>
 

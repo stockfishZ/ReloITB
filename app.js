@@ -2672,6 +2672,163 @@
     );
   }
 
+  function getPickupTimeBoxes() {
+    var ids = [
+      "post-start-h1",
+      "post-start-h2",
+      "post-start-m1",
+      "post-start-m2",
+      "post-end-h1",
+      "post-end-h2",
+      "post-end-m1",
+      "post-end-m2"
+    ];
+    return ids
+      .map(function (id) {
+        return document.getElementById(id);
+      })
+      .filter(Boolean);
+  }
+
+  function clearPickupTimeInvalidState() {
+    getPickupTimeBoxes().forEach(function (box) {
+      box.classList.remove("is-invalid");
+    });
+  }
+
+  function readSingleTimeGroup(prefix, label) {
+    var boxes = ["h1", "h2", "m1", "m2"].map(function (suffix) {
+      return document.getElementById(prefix + "-" + suffix);
+    });
+    var missing = boxes.find(function (b) {
+      return !b || !/^[0-9]$/.test(String(b.value || "").trim());
+    });
+    if (missing) {
+      missing.classList.add("is-invalid");
+      return {
+        ok: false,
+        focusEl: missing,
+        error: "Lengkapi 4 digit " + label.toLowerCase() + " (format 24 jam, mis. 17:00)"
+      };
+    }
+    var hhStr = boxes[0].value.trim() + boxes[1].value.trim();
+    var mmStr = boxes[2].value.trim() + boxes[3].value.trim();
+    var hh = Number(hhStr);
+    var mm = Number(mmStr);
+    if (hh < 0 || hh > 23 || mm < 0 || mm > 59) {
+      if (hh > 23) {
+        boxes[0].classList.add("is-invalid");
+        boxes[1].classList.add("is-invalid");
+      }
+      if (mm > 59) {
+        boxes[2].classList.add("is-invalid");
+        boxes[3].classList.add("is-invalid");
+      }
+      return {
+        ok: false,
+        focusEl: hh > 23 ? boxes[0] : boxes[2],
+        error: label + " tidak valid (gunakan jam 00-23 dan menit 00-59)"
+      };
+    }
+    return {
+      ok: true,
+      formatted: hhStr + "." + mmStr
+    };
+  }
+
+  function readPickupTimeRange() {
+    clearPickupTimeInvalidState();
+    var start = readSingleTimeGroup("post-start", "Waktu mulai pengambilan");
+    if (!start.ok) return start;
+    var end = readSingleTimeGroup("post-end", "Waktu selesai pengambilan");
+    if (!end.ok) return end;
+    return {
+      ok: true,
+      value: start.formatted + " - " + end.formatted + " WIB"
+    };
+  }
+
+  function bindPickupTimeInputs() {
+    var boxes = getPickupTimeBoxes();
+    boxes.forEach(function (box, idx) {
+      box.addEventListener("focus", function () {
+        setTimeout(function () {
+          try {
+            box.select();
+          } catch (_e) {
+            // ignore on non-selectable state
+          }
+        }, 0);
+      });
+
+      box.addEventListener("keydown", function (e) {
+        if (e.key === "Backspace") {
+          e.preventDefault();
+          clearPickupTimeInvalidState();
+          if (box.value) {
+            box.value = "";
+            return;
+          }
+          if (boxes[idx - 1]) {
+            boxes[idx - 1].value = "";
+            boxes[idx - 1].focus();
+          }
+          return;
+        }
+        if (e.key === "ArrowLeft") {
+          if (boxes[idx - 1]) {
+            e.preventDefault();
+            boxes[idx - 1].focus();
+          }
+          return;
+        }
+        if (e.key === "ArrowRight") {
+          if (boxes[idx + 1]) {
+            e.preventDefault();
+            boxes[idx + 1].focus();
+          }
+          return;
+        }
+        if (/^[0-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          clearPickupTimeInvalidState();
+          box.value = e.key;
+          if (boxes[idx + 1]) {
+            boxes[idx + 1].focus();
+          }
+        }
+      });
+
+      box.addEventListener("input", function () {
+        clearPickupTimeInvalidState();
+        var digits = String(box.value || "").replace(/\D/g, "");
+        if (!digits) {
+          box.value = "";
+          return;
+        }
+        box.value = digits.slice(-1);
+        if (boxes[idx + 1]) {
+          boxes[idx + 1].focus();
+        }
+      });
+
+      box.addEventListener("paste", function (e) {
+        var clip = e.clipboardData || window.clipboardData;
+        var text = clip ? clip.getData("text") : "";
+        var digits = String(text || "").replace(/\D/g, "");
+        e.preventDefault();
+        if (!digits) return;
+        clearPickupTimeInvalidState();
+        var writeIdx = idx;
+        for (var j = 0; j < digits.length && writeIdx < boxes.length; j += 1, writeIdx += 1) {
+          boxes[writeIdx].value = digits.charAt(j);
+        }
+        var focusTarget = boxes[Math.min(writeIdx, boxes.length - 1)];
+        if (focusTarget) focusTarget.focus();
+      });
+    });
+  }
+
   function resetPostModalExtras() {
     runtime.pendingPostPhotoUrl = null;
     runtime.pendingPostCoords = { lat: null, lng: null };
@@ -2700,6 +2857,10 @@
     if (photoWrap) photoWrap.classList.add("is-hidden");
     if (photoImg) photoImg.src = "";
     if (campusCheckbox) campusCheckbox.checked = false;
+    getPickupTimeBoxes().forEach(function (box) {
+      box.value = "";
+      box.classList.remove("is-invalid");
+    });
   }
 
   function openPostModal() {
@@ -2797,7 +2958,16 @@
     var priceAmount =
       priceType === "tebus" ? Number(document.getElementById("post-price-amount").value || 12000) : 0;
     var portions = Number(document.getElementById("post-portions").value || 1);
-    var pickupWindow = document.getElementById("post-pickup-window").value.trim();
+    var timeRange = readPickupTimeRange();
+    if (!timeRange.ok) {
+      if (errEl) {
+        errEl.textContent = timeRange.error;
+        errEl.classList.remove("is-hidden");
+      }
+      if (timeRange.focusEl) timeRange.focusEl.focus();
+      return;
+    }
+    var pickupWindow = timeRange.value;
     var location = document.getElementById("post-location").value.trim();
     var whatsappRaw = document.getElementById("post-whatsapp").value.trim();
     var description = document.getElementById("post-description").value.trim();
@@ -3269,6 +3439,7 @@
     // Modal forms & close buttons
     document.getElementById("claim-form").addEventListener("submit", handleClaimSubmit);
     document.getElementById("post-form").addEventListener("submit", handlePostSubmit);
+    bindPickupTimeInputs();
     document.getElementById("btn-cook-recipe").addEventListener("click", handleCookRecipe);
 
     document.getElementById("post-price-type").addEventListener("change", function (e) {
